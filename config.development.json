@@ -1,0 +1,6 @@
+{
+  "LIST_SERVICE": {
+    "auth-service": "http://61.28.229.72:32505",
+    "user-service": "http://61.28.229.72:31781"
+  }
+}

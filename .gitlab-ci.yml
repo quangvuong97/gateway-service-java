@@ -1,0 +1,123 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_REF_NAME == "develop"
+      variables:
+        MANIFEST_BRANCH: "dev-manifest"
+        BUILD_TARGET: dev
+        APPLICATION: "$CI_PROJECT_DIR/../$CI_PROJECT_NAME.tmp/APPLICATION_DEV"
+      when: always
+    - if: $CI_COMMIT_REF_NAME == "UAT"
+      variables:
+        MANIFEST_BRANCH: "uat-manifest"
+        BUILD_TARGET: uat
+        APPLICATION: "$CI_PROJECT_DIR/../$CI_PROJECT_NAME.tmp/APPLICATION_UAT"
+      when: always
+    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
+      variables:
+        MANIFEST_BRANCH: "prod-manifest"
+        BUILD_TARGET: uat
+        APPLICATION: $APPLICATION_PROD
+      when: always
+    - when: never
+
+variables:
+  REPOSITORY: gateway-service
+
+
+stages:
+  - build
+  - deploy
+
+
+build_dev:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    CI_REGISTRY_IMAGE: "registry.default/${REPOSITORY}"
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"registry-nexta.mooo.com/\":{\"auth\":\"$(printf "%s:%s" "docker" "admin123" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+  script:
+    - >-
+      /kaniko/executor
+      --target=dev
+      --context "${CI_PROJECT_DIR}" 
+      --insecure 
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+  only:
+    - develop
+    - UAT
+    
+build_prod:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    CI_REGISTRY_IMAGE: "registry.default/${REPOSITORY}"
+  before_script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"registry-nexta.mooo.com/\":{\"auth\":\"$(printf "%s:%s" "docker" "admin123" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+  script:
+    - >-
+      /kaniko/executor
+      --target=prod
+      --context "${CI_PROJECT_DIR}" 
+      --insecure 
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
+      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
+  rules:
+    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
+      when: always
+
+
+helm-value-update:
+  image: ubuntu:20.04
+  stage: deploy
+  script:
+    - |
+      apt-get update
+      apt-get install -y git
+      git config --global user.email "thang13199@gmail.com"
+      git config --global user.name "DevOps"
+      git clone https://oauth2:$PAT@git.nexta.vn/nexta-version2/operator.git
+      cd operator
+      git checkout dev-configuration
+      git pull
+      export file_value_path="dev-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
+      echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
+      sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
+      git add *
+      git commit -m "${CI_COMMIT_MESSAGE}"
+      git push
+  only:
+    - develop
+    - UAT
+
+helm-value-update-prod:
+  image: ubuntu:20.04
+  stage: deploy
+  script:
+    - |
+      apt-get update
+      apt-get install -y git
+      git config --global user.email "thang13199@gmail.com"
+      git config --global user.name "DevOps"
+      git clone https://oauth2:$PAT@git.nexta.vn/nexta-version2/operator.git
+      cd operator
+      git checkout dev-configuration
+      git pull
+      export file_value_path="prod-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
+      echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
+      sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
+      git add *
+      git commit -m "${CI_COMMIT_MESSAGE}"
+      git push
+  rules:
+    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
+      when: always

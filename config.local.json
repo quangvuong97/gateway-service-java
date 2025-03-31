@@ -1,0 +1,6 @@
+{
+  "LIST_SERVICE": {
+    "auth-service": "http://localhost:3001",
+    "user-service": "http://localhost:3002"
+  }
+}
