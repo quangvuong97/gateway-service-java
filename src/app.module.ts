@@ -19,15 +19,10 @@ import { SocketModule } from './socket/socket.module';
     MiddlewareModule.forRoot({
       excludePaths: [
         { path: 'healthz', method: RequestMethod.GET },
-        { path: 'auth-service/v1/auth/session', method: RequestMethod.GET },
-        { path: 'auth-service/v1/auth/login', method: RequestMethod.POST },
-        { path: 'auth-service/v1/auth/mobile/login', method: RequestMethod.POST },
-        { path: 'auth-service/v1/auth/token', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/sign-up', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/sign-in', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/social', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
-
-        // docs library-service
-        { path: 'library-service/api', method: RequestMethod.GET },
-        'library-service/api/(.*)',
 
         // docs auth-service
         { path: 'auth-service/api', method: RequestMethod.GET },
@@ -36,10 +31,6 @@ import { SocketModule } from './socket/socket.module';
         // docs user-service
         { path: 'user-service/api', method: RequestMethod.GET },
         'user-service/api/(.*)',
-
-        // docs storage-service
-        { path: 'storage-service/api', method: RequestMethod.GET },
-        'storage-service/api/(.*)',
 
         // docs action-log-service
         { path: 'action-log-service/api', method: RequestMethod.GET },
