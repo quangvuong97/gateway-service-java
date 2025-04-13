@@ -86,7 +86,7 @@ helm-value-update:
       git config --global user.email "thang13199@gmail.com"
       git config --global user.name "DevOps"
       git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
-      cd operator
+      cd operators
       git checkout dev-configuration
       git pull
       export file_value_path="dev-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
@@ -109,7 +109,7 @@ helm-value-update-prod:
       git config --global user.email "thang13199@gmail.com"
       git config --global user.name "DevOps"
       git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
-      cd operator
+      cd operators
       git checkout dev-configuration
       git pull
       export file_value_path="prod-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
