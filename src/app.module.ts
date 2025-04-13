@@ -20,6 +20,7 @@ import { SocketModule } from './socket/socket.module';
       excludePaths: [
         { path: 'healthz', method: RequestMethod.GET },
         { path: 'auth-service/v1/auth/sign-up', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/verify', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/social', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
