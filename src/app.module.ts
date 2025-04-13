@@ -32,9 +32,9 @@ import { SocketModule } from './socket/socket.module';
         { path: 'user-service/api', method: RequestMethod.GET },
         'user-service/api/(.*)',
 
-        // docs action-log-service
-        { path: 'action-log-service/api', method: RequestMethod.GET },
-        'action-log-service/api/(.*)',
+        // docs content-service
+        { path: 'content-service/api', method: RequestMethod.GET },
+        'content-service/api/(.*)',
       ],
     }),
     SocketModule,
