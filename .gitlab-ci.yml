@@ -89,7 +89,7 @@ helm-value-update:
       cd operators
       git checkout dev-configuration
       git pull
-      export file_value_path="dev-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
+      export file_value_path="dev-manifest/k3s/applications/getx-${REPOSITORY}/values-v1.0.yaml"
       echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
       sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
       git add *
@@ -112,7 +112,7 @@ helm-value-update-prod:
       cd operators
       git checkout dev-configuration
       git pull
-      export file_value_path="prod-manifest/k3s/applications/nexta-${REPOSITORY}/values-v1.0.yaml"
+      export file_value_path="prod-manifest/k3s/applications/getx-${REPOSITORY}/values-v1.0.yaml"
       echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
       sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
       git add *
