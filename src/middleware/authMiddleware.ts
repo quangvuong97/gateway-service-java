@@ -1,43 +1,63 @@
 import { AsyncLocalStorage } from 'async_hooks';
 
-import { Injectable, NestMiddleware, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, NestMiddleware, UnauthorizedException } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 import { CHeaderFields, EEnvConfig } from 'src/common/constants';
-import { AuthClientApi } from 'src/shared/modules/authClientApi/authClient.api';
 
 import { ErrorConfig } from '../common/exceptions/errorConfig';
 import { AuthContext } from '../interceptor/interface';
+import { JwtService } from '../shared/modules/jwt/jwt.service';
 
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {
+  private readonly BEARER_PREFIX = 'Bearer ';
+
+  private readonly BASIC_PREFIX = 'Basic ';
+
   constructor(
     private readonly als: AsyncLocalStorage<AuthContext>,
-    private readonly authClientApi: AuthClientApi,
+    private readonly jwtService: JwtService,
   ) {}
 
-  async use(req: Request, res: Response, next: NextFunction) {
-    const token = req.get(CHeaderFields.AUTHORIZATION);
-    if (!token) throw new UnauthorizedException(ErrorConfig.TOKEN_REQUIRED);
+  private extractTokenFromHeader(request: Request): string {
+    const token = request.get(CHeaderFields.AUTHORIZATION);
+    if (!token) {
+      throw new UnauthorizedException(ErrorConfig.TOKEN_REQUIRED);
+    }
+    return token.replace(this.BEARER_PREFIX, '');
+  }
+
+  private setBasicAuthHeader(request: Request): void {
+    delete request.headers[CHeaderFields.AUTHORIZATION];
+    request.headers[CHeaderFields.AUTHORIZATION] =
+      `${this.BASIC_PREFIX}${Buffer.from(`${EEnvConfig.CLIENT_USERNAME}:${EEnvConfig.CLIENT_PASSWORD}`).toString('base64')}`;
+  }
+
+  async use(req: Request, res: Response, next: NextFunction): Promise<void> {
+    const token = this.extractTokenFromHeader(req);
 
     try {
-      // Authenticate token:
-      const response = await this.authClientApi.authenticate({ token });
-
-      // Transform header Authorization thành Basic để verify internal:
-      delete req.headers[CHeaderFields.AUTHORIZATION];
-      req.headers[CHeaderFields.AUTHORIZATION] =
-        `Basic ${Buffer.from(`${EEnvConfig.CLIENT_USERNAME}:${EEnvConfig.CLIENT_PASSWORD}`).toString('base64')}`;
+      const { userId, authorities } = await this.jwtService.verifyToken(token);
+      this.setBasicAuthHeader(req);
 
       const authContext = new AuthContext({
-        userId: response.userId,
-        authorities: response.authorities,
+        userId,
+        authorities,
       });
 
       this.als.run(authContext, () => {
         next();
       });
     } catch (error) {
-      res.status(error.response?.status || 500).send(error.response?.data || error);
+      Logger.error({
+        message: 'Error verifying token',
+        error: error.message,
+        stack: error.stack,
+      });
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new UnauthorizedException(ErrorConfig.TOKEN_INVALID);
     }
   }
 }

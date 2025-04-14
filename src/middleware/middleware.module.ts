@@ -3,8 +3,8 @@ import { RouteInfo } from '@nestjs/common/interfaces';
 import { ClientsModule } from '@nestjs/microservices';
 import { createKafkaClientModule } from 'src/common/utils/kafka.utils';
 import { AsyncLocalStorageModule } from 'src/shared/modules/asyncLocalStorage/AsyncLocalStorageModule';
-import { AuthClientApiModule } from 'src/shared/modules/authClientApi/authClient.api.module';
 import { HttpServiceModule } from 'src/shared/modules/httpService/httpService.module';
+import { JwtModule } from 'src/shared/modules/jwt/jwt.module';
 
 import { AuthMiddleware } from './authMiddleware';
 import { ProxyMiddleware } from './proxyMiddleware';
@@ -18,7 +18,7 @@ export const MIDDLEWARE_MODULE_OPTIONS_PROVIDER = 'MIDDLEWARE_MODULE_OPTIONS_PRO
 @Module({
   imports: [
     AsyncLocalStorageModule,
-    AuthClientApiModule,
+    JwtModule,
     HttpServiceModule,
     ClientsModule.registerAsync([createKafkaClientModule()]),
   ],
@@ -46,7 +46,7 @@ export class MiddlewareModule implements NestModule {
       exports: [],
       imports: [
         AsyncLocalStorageModule,
-        AuthClientApiModule,
+        JwtModule,
         HttpServiceModule,
         ClientsModule.registerAsync([createKafkaClientModule()]),
       ],

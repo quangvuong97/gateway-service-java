@@ -13,14 +13,14 @@ import { Server, Socket } from 'socket.io';
 import { io, Socket as ClientSocket } from 'socket.io-client';
 import { CHeaderFields, EJsonConfig } from 'src/common/constants';
 import { AuthContext } from 'src/interceptor/interface';
-import { AuthClientApi } from 'src/shared/modules/authClientApi/authClient.api';
+import { JwtService } from 'src/shared/modules/jwt/jwt.service';
 
 @WebSocketGateway({ path: '/ws', cors: true })
 export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
   private services: { [key: string]: string };
 
   constructor(
-    private readonly authClientApi: AuthClientApi,
+    private readonly jwtService: JwtService,
     private configService: ConfigService,
     private readonly als: AsyncLocalStorage<AuthContext>,
   ) {
@@ -40,8 +40,8 @@ export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect,
       }
 
       try {
-        const response = await this.authClientApi.authenticate({ token });
-        const authContext = new AuthContext(response);
+        const { userId, authorities } = await this.jwtService.verifyToken(token);
+        const authContext = new AuthContext({ userId, authorities });
         this.als.run(authContext, () => next());
       } catch (error) {
         Logger.log(error);

@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AsyncLocalStorageModule } from 'src/shared/modules/asyncLocalStorage/AsyncLocalStorageModule';
-import { AuthClientApiModule } from 'src/shared/modules/authClientApi/authClient.api.module';
+import { JwtModule } from 'src/shared/modules/jwt/jwt.module';
 
 import { SocketProvider } from './socket.provider';
 
 @Module({
-  imports: [AuthClientApiModule, AsyncLocalStorageModule],
+  imports: [JwtModule, AsyncLocalStorageModule],
   providers: [SocketProvider],
   exports: [SocketProvider],
 })
