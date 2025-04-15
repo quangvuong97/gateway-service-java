@@ -1,9 +1,11 @@
 export class CHeaderFields {
   static AUTHORIZATION = 'Authorization';
 
-  static USER_ID = 'user_id';
+  static USER_ID = 'user-id';
 
   static AUTHORITIES = 'authorities';
+
+  static PROVIDER = 'provider';
 
   static ORIGIN = 'origin';
 

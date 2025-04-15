@@ -40,8 +40,8 @@ export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect,
       }
 
       try {
-        const { userId, authorities } = await this.jwtService.verifyToken(token);
-        const authContext = new AuthContext({ userId, authorities });
+        const { userId, authorities, provider } = await this.jwtService.verifyToken(token);
+        const authContext = new AuthContext({ userId, authorities, provider });
         this.als.run(authContext, () => next());
       } catch (error) {
         Logger.log(error);

@@ -69,6 +69,7 @@ export class ProxyMiddleware implements NestMiddleware {
     const { data, headers } = this.handleRequestData(req);
 
     headers[CHeaderFields.USER_ID] = authContext?.userId;
+    headers[CHeaderFields.PROVIDER] = authContext?.provider;
     headers[CHeaderFields.AUTHORITIES] = authContext?.authorities?.join(',');
 
     try {
