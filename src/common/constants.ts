@@ -12,6 +12,8 @@ export class CHeaderFields {
   static X_FORWARD_ORIGIN = 'x-forward-origin';
 
   static X_ACTION_LOG = 'x-action-log';
+
+  static X_CLIENT_TYPE = 'x-client-type';
 }
 
 export enum EEnvConfig {

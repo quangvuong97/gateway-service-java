@@ -39,6 +39,7 @@ export class JwtService {
           sub: string;
           provider: string;
           authorities: string[];
+          aud: string;
           exp: number;
           iat: number;
         };
@@ -48,6 +49,7 @@ export class JwtService {
         userId: decoded.payload.sub,
         provider: decoded.payload.provider,
         authorities: decoded.payload.authorities,
+        clientType: decoded.payload.aud,
       } as TokenPayloadData;
     } catch (error) {
       Logger.error(`Token verification failed: ${error.message}`);

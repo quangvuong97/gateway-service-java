@@ -7,9 +7,12 @@ export class AuthContext {
 
   authorities: string[];
 
+  clientType: string;
+
   constructor(tokenResponse: TokenPayloadData) {
     this.userId = tokenResponse.userId;
     this.provider = tokenResponse.provider;
     this.authorities = tokenResponse.authorities;
+    this.clientType = tokenResponse.clientType;
   }
 }

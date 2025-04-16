@@ -71,6 +71,7 @@ export class ProxyMiddleware implements NestMiddleware {
     headers[CHeaderFields.USER_ID] = authContext?.userId;
     headers[CHeaderFields.PROVIDER] = authContext?.provider;
     headers[CHeaderFields.AUTHORITIES] = authContext?.authorities?.join(',');
+    headers[CHeaderFields.X_CLIENT_TYPE] = authContext?.clientType;
 
     try {
       const response = await this.internalHttpService.axiosRef({

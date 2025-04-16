@@ -37,13 +37,14 @@ export class AuthMiddleware implements NestMiddleware {
     const token = this.extractTokenFromHeader(req);
 
     try {
-      const { userId, authorities, provider } = await this.jwtService.verifyToken(token);
+      const { userId, authorities, provider, clientType } = await this.jwtService.verifyToken(token);
       this.setBasicAuthHeader(req);
 
       const authContext = new AuthContext({
         userId,
         provider,
         authorities,
+        clientType,
       });
 
       this.als.run(authContext, () => {
