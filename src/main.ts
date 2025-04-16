@@ -24,7 +24,7 @@ async function bootstrap() {
 
   app.useGlobalFilters(new RequestExceptionsFilter());
   app.use(cookieParser());
-  app.enableCors({});
+  app.enableCors({ origin: '*' });
 
   // Trigger 1
   await app.listen(port);
