@@ -21,6 +21,7 @@ import { SocketModule } from './socket/socket.module';
         { path: 'healthz', method: RequestMethod.GET },
         { path: 'auth-service/v1/auth/sign-up', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/sign-in', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/web-sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/social', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/verify-otp/account', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/verify-otp/forgot-password', method: RequestMethod.POST },
