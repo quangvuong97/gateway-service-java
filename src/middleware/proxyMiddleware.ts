@@ -19,7 +19,8 @@ import { InternalHttpService } from 'src/shared/modules/httpService/internalHttp
 
 import { AuthContext } from '../interceptor/interface';
 
-import { EActionLogType, IActionLogPayload } from './middleware.type';
+import { EActionLogType, EClientType, IActionLogPayload } from './middleware.type';
+import { ErrorConfig } from 'src/common/exceptions/errorConfig';
 
 declare global {
   namespace Express {
@@ -55,6 +56,10 @@ export class ProxyMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction) {
     const authContext = this.als.getStore() as AuthContext;
+    const clientType = this.validateClientType(
+      authContext?.clientType || (req.headers[CHeaderFields.X_CLIENT_TYPE] as string),
+    );
+
     const [, serviceKey, pathWithQuery] = req.originalUrl.match(/^\/([^/]+)(.*)$/);
     const [path] = pathWithQuery.split('?');
     const service = this.services[serviceKey];
@@ -71,7 +76,8 @@ export class ProxyMiddleware implements NestMiddleware {
     headers[CHeaderFields.USER_ID] = authContext?.userId;
     headers[CHeaderFields.PROVIDER] = authContext?.provider;
     headers[CHeaderFields.AUTHORITIES] = authContext?.authorities?.join(',');
-    headers[CHeaderFields.X_CLIENT_TYPE] = authContext?.clientType;
+    headers[CHeaderFields.X_CLIENT_TYPE] = clientType;
+    headers[CHeaderFields.X_FORWARD_ORIGIN] = req.headers[CHeaderFields.X_FORWARD_ORIGIN];
 
     try {
       const response = await this.internalHttpService.axiosRef({
@@ -126,6 +132,19 @@ export class ProxyMiddleware implements NestMiddleware {
 
       throw new BadRequestException(error && error.message, 500);
     }
+  }
+
+  private validateClientType(clientType: string | undefined): EClientType {
+    if (!clientType) {
+      throw new BadRequestException(ErrorConfig.CLIENT_TYPE_REQUIRED);
+    }
+
+    const normalizedClientType = clientType.toLowerCase();
+    if (!Object.values(EClientType).includes(normalizedClientType as EClientType)) {
+      throw new BadRequestException(ErrorConfig.INVALID_CLIENT_TYPE);
+    }
+
+    return normalizedClientType as EClientType;
   }
 
   private handleRequestData(req: Request): { data: unknown; headers: IncomingHttpHeaders } {

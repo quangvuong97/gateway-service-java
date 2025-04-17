@@ -18,3 +18,9 @@ export interface IActionLogPayload {
   timestamp: number;
   data: unknown;
 }
+
+export enum EClientType {
+  APP = 'app', // Mobile App
+  CMS = 'cms', // Trang CMS cho nhân viên nội bộ
+  RECRUITER = 'recruiter', // Trang cho nhà tuyển dụng
+}
