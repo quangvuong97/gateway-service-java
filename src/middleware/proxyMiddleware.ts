@@ -45,6 +45,8 @@ export class ProxyMiddleware implements NestMiddleware {
     return map;
   }, new Map<RequestMethod, { pattern: string; actionLogType: EActionLogType }[]>());
 
+  private readonly SWAGGER_PATTERNS = ['/auth-service/api', '/user-service/api', '/content-service/api'];
+
   constructor(
     private configService: ConfigService,
     private readonly internalHttpService: InternalHttpService,
@@ -56,9 +58,9 @@ export class ProxyMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction) {
     const authContext = this.als.getStore() as AuthContext;
-    const clientType = this.validateClientType(
-      authContext?.clientType || (req.headers[CHeaderFields.X_CLIENT_TYPE] as string),
-    );
+    const clientType = this.isSwaggerPath(req.originalUrl)
+      ? EClientType.CMS
+      : this.validateClientType(authContext?.clientType || (req.headers[CHeaderFields.X_CLIENT_TYPE] as string));
 
     const [, serviceKey, pathWithQuery] = req.originalUrl.match(/^\/([^/]+)(.*)$/);
     const [path] = pathWithQuery.split('?');
@@ -145,6 +147,10 @@ export class ProxyMiddleware implements NestMiddleware {
     }
 
     return normalizedClientType as EClientType;
+  }
+
+  private isSwaggerPath(path: string): boolean {
+    return this.SWAGGER_PATTERNS.some((pattern) => path.startsWith(pattern));
   }
 
   private handleRequestData(req: Request): { data: unknown; headers: IncomingHttpHeaders } {
