@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as jwt from 'jsonwebtoken';
 import { ErrorConfig } from 'src/common/exceptions/errorConfig';
-import { TokenPayloadData } from './jwt.type';
+import { ClientType, TokenPayloadData } from './jwt.type';
 
 @Injectable()
 export class JwtService {
@@ -39,7 +39,7 @@ export class JwtService {
           sub: string;
           provider: string;
           authorities: string[];
-          aud: string;
+          aud: ClientType;
           exp: number;
           iat: number;
         };

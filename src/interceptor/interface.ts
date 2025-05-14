@@ -1,4 +1,4 @@
-import { TokenPayloadData } from 'src/shared/modules/jwt/jwt.type';
+import { ClientType } from 'src/shared/modules/jwt/jwt.type';
 
 export class AuthContext {
   userId: string;
@@ -9,10 +9,10 @@ export class AuthContext {
 
   clientType: string;
 
-  constructor(tokenResponse: TokenPayloadData) {
-    this.userId = tokenResponse.userId;
-    this.provider = tokenResponse.provider;
-    this.authorities = tokenResponse.authorities;
-    this.clientType = tokenResponse.clientType;
+  constructor(userId: string, provider: string, authorities: string[], clientType: ClientType) {
+    this.userId = userId;
+    this.provider = provider;
+    this.authorities = authorities;
+    this.clientType = clientType;
   }
 }

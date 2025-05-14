@@ -8,6 +8,7 @@ import { JwtModule } from 'src/shared/modules/jwt/jwt.module';
 
 import { AuthMiddleware } from './authMiddleware';
 import { ProxyMiddleware } from './proxyMiddleware';
+import { UserClientApiModule } from 'src/shared/modules/userClientApi/userClient.api.module';
 
 export interface MiddlewareModuleOptions {
   excludePaths?: (string | RouteInfo)[];
@@ -20,6 +21,7 @@ export const MIDDLEWARE_MODULE_OPTIONS_PROVIDER = 'MIDDLEWARE_MODULE_OPTIONS_PRO
     AsyncLocalStorageModule,
     JwtModule,
     HttpServiceModule,
+    UserClientApiModule,
     ClientsModule.registerAsync([createKafkaClientModule()]),
   ],
   controllers: [],

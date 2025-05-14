@@ -29,6 +29,7 @@ export enum EEnvConfig {
   KAFKA_BROKER_URL = 'KAFKA_BROKER_URL',
 
   DNS_AUTH_SERVICE = 'DNS_AUTH_SERVICE',
+  DNS_USER_SERVICE = 'DNS_USER_SERVICE',
 }
 
 export enum EJsonConfig {

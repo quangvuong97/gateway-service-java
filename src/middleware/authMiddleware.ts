@@ -7,6 +7,8 @@ import { CHeaderFields, EEnvConfig } from 'src/common/constants';
 import { ErrorConfig } from '../common/exceptions/errorConfig';
 import { AuthContext } from '../interceptor/interface';
 import { JwtService } from '../shared/modules/jwt/jwt.service';
+import { UserClientApi } from 'src/shared/modules/userClientApi/userClient.api';
+import { ClientType } from 'src/shared/modules/jwt/jwt.type';
 
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {
@@ -17,6 +19,7 @@ export class AuthMiddleware implements NestMiddleware {
   constructor(
     private readonly als: AsyncLocalStorage<AuthContext>,
     private readonly jwtService: JwtService,
+    private readonly userClientApi: UserClientApi,
   ) {}
 
   private extractTokenFromHeader(request: Request): string {
@@ -40,12 +43,12 @@ export class AuthMiddleware implements NestMiddleware {
       const { userId, authorities, provider, clientType } = await this.jwtService.verifyToken(token);
       this.setBasicAuthHeader(req);
 
-      const authContext = new AuthContext({
-        userId,
-        provider,
-        authorities,
-        clientType,
-      });
+      const permissions =
+        clientType === ClientType.CMS
+          ? await this.userClientApi.getPermissionsByUserIdAndClientType(userId, clientType)
+          : authorities;
+
+      const authContext = new AuthContext(userId, provider, permissions, clientType);
 
       this.als.run(authContext, () => {
         next();

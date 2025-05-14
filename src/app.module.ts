@@ -19,11 +19,14 @@ import { SocketModule } from './socket/socket.module';
     MiddlewareModule.forRoot({
       excludePaths: [
         { path: 'healthz', method: RequestMethod.GET },
-        { path: 'auth-service/v1/auth/sign-up', method: RequestMethod.POST },
-        { path: 'auth-service/v1/auth/sign-in', method: RequestMethod.POST },
-        { path: 'auth-service/v1/auth/social', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/app/sign-up', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/app/sign-in', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/app/social', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/recruiter/sign-in', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/admin/sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/verify-otp/account', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/verify-otp/forgot-password', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/verify-otp', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/reset-password', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/resend-otp', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
