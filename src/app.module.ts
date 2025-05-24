@@ -30,6 +30,7 @@ import { SocketModule } from './socket/socket.module';
         { path: 'auth-service/v1/auth/reset-password', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/resend-otp', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/refresh-token', method: RequestMethod.POST },
 
         // docs auth-service
         { path: 'auth-service/api', method: RequestMethod.GET },
