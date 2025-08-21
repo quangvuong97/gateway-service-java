@@ -45,7 +45,12 @@ export class ProxyMiddleware implements NestMiddleware {
     return map;
   }, new Map<RequestMethod, { pattern: string; actionLogType: EActionLogType }[]>());
 
-  private readonly SWAGGER_PATTERNS = ['/auth-service/api', '/user-service/api', '/content-service/api'];
+  private readonly SWAGGER_PATTERNS = [
+    '/auth-service/api',
+    '/user-service/api',
+    '/content-service/api',
+    '/storage-service/api',
+  ];
 
   constructor(
     private configService: ConfigService,

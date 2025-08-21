@@ -1,6 +1,8 @@
 {
   "LIST_SERVICE": {
     "auth-service": "http://180.93.182.76:31977",
-    "user-service": "http://180.93.182.76:31480"
+    "user-service": "http://180.93.182.76:31480",
+    "content-service": "http://103.214.9.199:31046",
+    "storage-service": "http://103.214.9.199:30546"
   }
 }
