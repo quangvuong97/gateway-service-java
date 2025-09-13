@@ -42,6 +42,7 @@ export class InternalHttpService extends HttpService {
       config.headers[CHeaderFields.AUTHORITIES] = config.headers[CHeaderFields.AUTHORITIES]
         ? config.headers[CHeaderFields.AUTHORITIES]
         : authContext.authorities;
+      config.headers[CHeaderFields.SESSION_ID] = authContext.sessionId;
 
       return config;
     });

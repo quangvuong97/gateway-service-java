@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as jwt from 'jsonwebtoken';
 import { ErrorConfig } from 'src/common/exceptions/errorConfig';
-import { ClientType, TokenPayloadData } from './jwt.type';
+import { TokenPayloadData, TokenPayloadRaw } from './jwt.type';
 
 @Injectable()
 export class JwtService {
@@ -34,23 +34,15 @@ export class JwtService {
         complete: true,
         ignoreExpiration: false,
         maxAge: '30m',
-      }) as jwt.Jwt & {
-        payload: {
-          sub: string;
-          provider: string;
-          authorities: string[];
-          aud: ClientType;
-          exp: number;
-          iat: number;
-        };
-      };
+      }) as jwt.Jwt & TokenPayloadRaw;
 
       return {
         userId: decoded.payload.sub,
+        deviceId: decoded.payload.deviceId,
         provider: decoded.payload.provider,
         authorities: decoded.payload.authorities,
         clientType: decoded.payload.aud,
-      } as TokenPayloadData;
+      };
     } catch (error) {
       Logger.error(`Token verification failed: ${error.message}`);
       if (error instanceof jwt.TokenExpiredError) {

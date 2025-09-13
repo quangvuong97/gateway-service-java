@@ -14,6 +14,8 @@ export class CHeaderFields {
   static X_ACTION_LOG = 'x-action-log';
 
   static X_CLIENT_TYPE = 'x-client-type';
+
+  static SESSION_ID = 'session-id';
 }
 
 export enum EEnvConfig {

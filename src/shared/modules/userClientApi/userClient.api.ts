@@ -36,4 +36,18 @@ export class UserClientApi {
       throw new BadRequestException(ErrorConfig.USER_NOT_FOUND);
     }
   }
+
+  async verifySessionByDeviceId(deviceId: string, userId: string, userAgent: string): Promise<{ id: string }> {
+    try {
+      const response = await firstValueFrom(
+        this.internalHttpService.get<ResponseWrapper<{ id: string }>>(
+          new URL(`v1/sessions/${deviceId}/verify`, this.dnsUserService).href,
+          { params: { userId, userAgent } },
+        ),
+      );
+      return response.data.data;
+    } catch (error) {
+      throw new BadRequestException(ErrorConfig.TOKEN_INVALID);
+    }
+  }
 }

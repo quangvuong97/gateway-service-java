@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'async_hooks';
 
 import { Injectable, Logger, NestMiddleware, UnauthorizedException } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
-import { CHeaderFields, EEnvConfig } from 'src/common/constants';
+import { CHeaderFields } from 'src/common/constants';
 
 import { ErrorConfig } from '../common/exceptions/errorConfig';
 import { AuthContext } from '../interceptor/interface';
@@ -30,25 +30,27 @@ export class AuthMiddleware implements NestMiddleware {
     return token.replace(this.BEARER_PREFIX, '');
   }
 
-  private setBasicAuthHeader(request: Request): void {
-    delete request.headers[CHeaderFields.AUTHORIZATION];
-    request.headers[CHeaderFields.AUTHORIZATION] =
-      `${this.BASIC_PREFIX}${Buffer.from(`${EEnvConfig.CLIENT_USERNAME}:${EEnvConfig.CLIENT_PASSWORD}`).toString('base64')}`;
-  }
+  // private setBasicAuthHeader(request: Request): void {
+  //   delete request.headers[CHeaderFields.AUTHORIZATION];
+  //   request.headers[CHeaderFields.AUTHORIZATION] =
+  //     `${this.BASIC_PREFIX}${Buffer.from(`${EEnvConfig.CLIENT_USERNAME}:${EEnvConfig.CLIENT_PASSWORD}`).toString('base64')}`;
+  // }
 
   async use(req: Request, res: Response, next: NextFunction): Promise<void> {
     const token = this.extractTokenFromHeader(req);
 
     try {
-      const { userId, authorities, provider, clientType } = await this.jwtService.verifyToken(token);
-      this.setBasicAuthHeader(req);
+      const { userId, authorities, provider, clientType, deviceId } = await this.jwtService.verifyToken(token);
+      // this.setBasicAuthHeader(req);
+
+      const session = await this.userClientApi.verifySessionByDeviceId(deviceId, userId, req.headers['user-agent']);
 
       const permissions =
         clientType === ClientType.CMS
           ? await this.userClientApi.getPermissionsByUserIdAndClientType(userId, clientType)
           : authorities;
 
-      const authContext = new AuthContext(userId, provider, permissions, clientType);
+      const authContext = new AuthContext(userId, provider, permissions, clientType, deviceId, session.id);
 
       this.als.run(authContext, () => {
         next();

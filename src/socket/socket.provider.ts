@@ -14,6 +14,7 @@ import { io, Socket as ClientSocket } from 'socket.io-client';
 import { CHeaderFields, EJsonConfig } from 'src/common/constants';
 import { AuthContext } from 'src/interceptor/interface';
 import { JwtService } from 'src/shared/modules/jwt/jwt.service';
+import { UserClientApi } from 'src/shared/modules/userClientApi/userClient.api';
 
 @WebSocketGateway({ path: '/ws', cors: true })
 export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
@@ -23,6 +24,7 @@ export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect,
     private readonly jwtService: JwtService,
     private configService: ConfigService,
     private readonly als: AsyncLocalStorage<AuthContext>,
+    private readonly userClientApi: UserClientApi,
   ) {
     this.services = this.configService.get(EJsonConfig.LIST_SERVICE);
   }
@@ -40,8 +42,13 @@ export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect,
       }
 
       try {
-        const { userId, authorities, provider, clientType } = await this.jwtService.verifyToken(token);
-        const authContext = new AuthContext(userId, provider, authorities, clientType);
+        const { userId, authorities, provider, clientType, deviceId } = await this.jwtService.verifyToken(token);
+        const session = await this.userClientApi.verifySessionByDeviceId(
+          deviceId,
+          userId,
+          socket.handshake.headers['user-agent'],
+        );
+        const authContext = new AuthContext(userId, provider, authorities, clientType, deviceId, session.id);
         this.als.run(authContext, () => next());
       } catch (error) {
         Logger.log(error);
