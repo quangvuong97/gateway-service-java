@@ -77,12 +77,13 @@ build_prod:
 
 
 helm-value-update:
-  image: ubuntu:20.04
+  image: alpine/git
   stage: deploy
   script:
     - |
-      apt-get update
-      apt-get install -y git
+      # apt-get update
+      # apt-get install -y git
+
       git config --global user.email "thang13199@gmail.com"
       git config --global user.name "DevOps"
       git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
@@ -100,12 +101,13 @@ helm-value-update:
     - UAT
 
 helm-value-update-prod:
-  image: ubuntu:20.04
+  image: alpine/git
   stage: deploy
   script:
     - |
-      apt-get update
-      apt-get install -y git
+      # apt-get update
+      # apt-get install -y git
+
       git config --global user.email "thang13199@gmail.com"
       git config --global user.name "DevOps"
       git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
