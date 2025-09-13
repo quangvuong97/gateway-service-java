@@ -43,12 +43,7 @@ export class SocketProvider implements OnGatewayConnection, OnGatewayDisconnect,
 
       try {
         const { userId, authorities, provider, clientType, deviceId } = await this.jwtService.verifyToken(token);
-        const session = await this.userClientApi.verifySessionByDeviceId(
-          deviceId,
-          userId,
-          socket.handshake.headers['user-agent'],
-        );
-        const authContext = new AuthContext(userId, provider, authorities, clientType, deviceId, session.id);
+        const authContext = new AuthContext(userId, provider, authorities, clientType, deviceId);
         this.als.run(authContext, () => next());
       } catch (error) {
         Logger.log(error);

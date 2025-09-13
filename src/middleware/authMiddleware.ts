@@ -42,17 +42,12 @@ export class AuthMiddleware implements NestMiddleware {
     try {
       const { userId, authorities, provider, clientType, deviceId } = await this.jwtService.verifyToken(token);
       // this.setBasicAuthHeader(req);
-
-      // Vương: tạm thời fix cứng session_id để pass, app ghép xong thì bỏ
-      // const session = await this.userClientApi.verifySessionByDeviceId(deviceId, userId, req.headers['user-agent']);
-      const session = { id: '2f0f74cc-f823-4c32-a6ae-09c5ea90ffc0' };
-
       const permissions =
         clientType === ClientType.CMS
           ? await this.userClientApi.getPermissionsByUserIdAndClientType(userId, clientType)
           : authorities;
 
-      const authContext = new AuthContext(userId, provider, permissions, clientType, deviceId, session.id);
+      const authContext = new AuthContext(userId, provider, permissions, clientType, deviceId);
 
       this.als.run(authContext, () => {
         next();
