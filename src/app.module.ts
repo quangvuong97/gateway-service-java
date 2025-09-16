@@ -22,6 +22,7 @@ import { SocketModule } from './socket/socket.module';
         { path: 'auth-service/v1/auth/app/sign-up', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/app/sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/app/social', method: RequestMethod.POST },
+        { path: 'auth-service/v1/auth/app/guest', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/recruiter/sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/admin/sign-in', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/verify-otp/account', method: RequestMethod.POST },
