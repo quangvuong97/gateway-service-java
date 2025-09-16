@@ -15,7 +15,7 @@ export class CHeaderFields {
 
   static X_CLIENT_TYPE = 'x-client-type';
 
-  static SESSION_ID = 'session-id';
+  static DEVICE_ID = 'device-id';
 }
 
 export enum EEnvConfig {

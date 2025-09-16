@@ -11,8 +11,6 @@ export class AuthContext {
 
   deviceId: string;
 
-  sessionId: string;
-
   constructor(userId: string, provider: string, authorities: string[], clientType: ClientType, deviceId: string) {
     this.userId = userId;
     this.provider = provider;

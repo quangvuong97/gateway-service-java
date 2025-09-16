@@ -42,7 +42,7 @@ export class InternalHttpService extends HttpService {
       config.headers[CHeaderFields.AUTHORITIES] = config.headers[CHeaderFields.AUTHORITIES]
         ? config.headers[CHeaderFields.AUTHORITIES]
         : authContext.authorities;
-      config.headers[CHeaderFields.SESSION_ID] = authContext.sessionId;
+      config.headers[CHeaderFields.DEVICE_ID] = authContext.deviceId;
 
       return config;
     });
