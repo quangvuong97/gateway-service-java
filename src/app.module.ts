@@ -48,6 +48,10 @@ import { SocketModule } from './socket/socket.module';
         // docs storage-service
         { path: 'storage-service/api', method: RequestMethod.GET },
         'storage-service/api/(.*)',
+
+        // docs notification-service
+        { path: 'notification-service/api', method: RequestMethod.GET },
+        'notification-service/api/(.*)',
       ],
     }),
     SocketModule,

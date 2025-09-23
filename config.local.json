@@ -3,6 +3,7 @@
     "auth-service": "http://localhost:3001",
     "user-service": "http://localhost:3002",
     "content-service": "http://localhost:3003",
-    "storage-service": "http://103.214.9.199:30546"
+    "storage-service": "http://103.214.9.199:30546",
+    "notification-service": "http://103.214.9.199:31442"
   }
 }

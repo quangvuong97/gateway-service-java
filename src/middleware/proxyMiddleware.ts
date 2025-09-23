@@ -50,6 +50,7 @@ export class ProxyMiddleware implements NestMiddleware {
     '/user-service/api',
     '/content-service/api',
     '/storage-service/api',
+    '/notification-service/api',
   ];
 
   constructor(
