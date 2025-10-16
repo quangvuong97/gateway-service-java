@@ -1,125 +1,35 @@
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
-    - if: $CI_COMMIT_REF_NAME == "develop"
-      variables:
-        MANIFEST_BRANCH: "dev-manifest"
-        BUILD_TARGET: dev
-        APPLICATION: "$CI_PROJECT_DIR/../$CI_PROJECT_NAME.tmp/APPLICATION_DEV"
-      when: always
-    - if: $CI_COMMIT_REF_NAME == "UAT"
-      variables:
-        MANIFEST_BRANCH: "uat-manifest"
-        BUILD_TARGET: uat
-        APPLICATION: "$CI_PROJECT_DIR/../$CI_PROJECT_NAME.tmp/APPLICATION_UAT"
-      when: always
-    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
-      variables:
-        MANIFEST_BRANCH: "prod-manifest"
-        BUILD_TARGET: uat
-        APPLICATION: $APPLICATION_PROD
-      when: always
-    - when: never
-
 variables:
-  REPOSITORY: gateway-service
-
+  HARBOR_IMAGE: gateway-service
+  HARBOR_HOST: 'harbor.edtexco.com'
+  HARBOR_PROJECT: 'getx'
+  HARBOR_USERNAME: 'admin'
+  HARBOR_PASSWORD: 'Harbor12345'
+  DOCKER_IMAGE: '$HARBOR_HOST/$HARBOR_PROJECT/${HARBOR_IMAGE}'
 
 stages:
   - build
-  - deploy
 
-
-build_dev:
+.build_push_base:
   stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  variables:
-    CI_REGISTRY_IMAGE: "registry-nexta.bluepixel.site/${REPOSITORY}"
   before_script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"registry-nexta.mooo.com/\":{\"auth\":\"$(printf "%s:%s" "docker" "admin123" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - echo -n $HARBOR_PASSWORD | docker login -u $HARBOR_USERNAME --password-stdin $HARBOR_HOST
   script:
-    - >-
-      /kaniko/executor
-      --target=dev
-      --context "${CI_PROJECT_DIR}" 
-      --insecure 
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
-      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
-  only:
-    - develop
-    - UAT
-    
-build_prod:
-  stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
+    - docker build -t ${DOCKER_IMAGE}:${IMAGE_TAG} --push .
+
+# Development environment
+build_push_dev:
+  extends: .build_push_base
   variables:
-    CI_REGISTRY_IMAGE: "registry.default/${REPOSITORY}"
-  before_script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"registry-nexta.mooo.com/\":{\"auth\":\"$(printf "%s:%s" "docker" "admin123" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-  script:
-    - >-
-      /kaniko/executor
-      --target=prod
-      --context "${CI_PROJECT_DIR}" 
-      --insecure 
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
-      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}"
-  rules:
-    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
-      when: always
-
-
-helm-value-update:
-  image: alpine/git
-  stage: deploy
-  script:
-    - |
-      # apt-get update
-      # apt-get install -y git
-
-      git config --global user.email "thang13199@gmail.com"
-      git config --global user.name "DevOps"
-      git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
-      cd operators
-      git checkout dev-configuration
-      git pull
-      export file_value_path="dev-manifest/k3s/applications/getx-${REPOSITORY}/values-v1.0.yaml"
-      echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
-      sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
-      git add *
-      git commit -m "${CI_COMMIT_MESSAGE}"
-      git push
+    IMAGE_TAG: 'dev-${CI_COMMIT_SHORT_SHA}'
   only:
-    - develop
-    - UAT
+    refs:
+      - develop
 
-helm-value-update-prod:
-  image: alpine/git
-  stage: deploy
-  script:
-    - |
-      # apt-get update
-      # apt-get install -y git
-
-      git config --global user.email "thang13199@gmail.com"
-      git config --global user.name "DevOps"
-      git clone https://oauth2:$PAT@gitlab.getx.me/getx/operator/operators.git
-      cd operators
-      git checkout dev-configuration
-      git pull
-      export file_value_path="prod-manifest/k3s/applications/getx-${REPOSITORY}/values-v1.0.yaml"
-      echo "s/\s*tag:.*/ \ tag:\ $CI_COMMIT_SHA/g"
-      sed -i "s/\s*tag:.*/ \ tag:\ '$CI_COMMIT_SHA'/g" $file_value_path
-      git add *
-      git commit -m "${CI_COMMIT_MESSAGE}"
-      git push
+# UAT environment
+build_push_uat:
+  extends: .build_push_base
+  variables:
+    IMAGE_TAG: ${CI_COMMIT_TAG}
   rules:
-    - if: $CI_COMMIT_REF_NAME =~ "/release-v.*/"
-      when: always
+    - if: $CI_COMMIT_TAG
+    - when: never

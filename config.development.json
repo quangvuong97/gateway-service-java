@@ -1,9 +1,9 @@
 {
   "LIST_SERVICE": {
-    "auth-service": "http://103.214.9.199:31106",
-    "user-service": "http://103.214.9.199:32146",
-    "content-service": "http://103.214.9.199:31046",
-    "storage-service": "http://103.214.9.199:30546",
-    "notification-service": "http://103.214.9.199:31442"
+    "auth-service": "http://auth-service.dev:3001",
+    "user-service": "http://user-service.dev:3002",
+    "content-service": "http://content-service.dev:3003",
+    "storage-service": "http://storage-service.dev:3005",
+    "notification-service": "http://notification-service.dev:3004"
   }
 }
