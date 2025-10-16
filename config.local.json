@@ -3,7 +3,8 @@
     "auth-service": "http://localhost:3001",
     "user-service": "http://localhost:3002",
     "content-service": "http://localhost:3003",
+    "notification-service": "http://localhost:3004",
     "storage-service": "http://localhost:3005",
-    "notification-service": "http://localhost:3004"
+    "challenge-service": "http://localhost:3006"
   }
 }

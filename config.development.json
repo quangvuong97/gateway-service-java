@@ -3,7 +3,8 @@
     "auth-service": "http://auth-service.dev:3001",
     "user-service": "http://user-service.dev:3002",
     "content-service": "http://content-service.dev:3003",
+    "notification-service": "http://notification-service.dev:3004",
     "storage-service": "http://storage-service.dev:3005",
-    "notification-service": "http://notification-service.dev:3004"
+    "challenge-service": "http://challenge-service.dev:3006"
   }
 }
