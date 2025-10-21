@@ -26,7 +26,7 @@ async function bootstrap() {
   app.use(cookieParser());
   app.enableCors({ origin: '*' });
 
-  // Trigger 1
+  // Trigger 12312321123
   await app.listen(port);
   Logger.log(`🚀 Application is running on: http://localhost:${port}`);
 }
