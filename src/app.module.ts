@@ -52,6 +52,10 @@ import { SocketModule } from './socket/socket.module';
         // docs notification-service
         { path: 'notification-service/api', method: RequestMethod.GET },
         'notification-service/api/(.*)',
+
+        // docs challenge-service
+        { path: 'challenge-service/api', method: RequestMethod.GET },
+        'challenge-service/api/(.*)',
       ],
     }),
     SocketModule,
