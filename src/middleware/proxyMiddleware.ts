@@ -19,8 +19,8 @@ import { InternalHttpService } from 'src/shared/modules/httpService/internalHttp
 
 import { AuthContext } from '../interceptor/interface';
 
-import { EActionLogType, EClientType, IActionLogPayload } from './middleware.type';
 import { ErrorConfig } from 'src/common/exceptions/errorConfig';
+import { EActionLogType, EClientType, IActionLogPayload } from './middleware.type';
 
 declare global {
   namespace Express {
@@ -52,6 +52,7 @@ export class ProxyMiddleware implements NestMiddleware {
     '/storage-service/api',
     '/notification-service/api',
     '/challenge-service/api',
+    '/auth-service/v1/auth/deeplink/redirect',
   ];
 
   constructor(
