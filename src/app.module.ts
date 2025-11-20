@@ -6,6 +6,7 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 
 import { RequestInterceptor } from './interceptor/requestInterceptor.filter';
 import { MiddlewareModule } from './middleware/middleware.module';
+import { DeeplinkModule } from './modules/deeplink/deeplink.module';
 import { HealthModule } from './modules/healthCheck/health.module';
 import { SocketModule } from './socket/socket.module';
 
@@ -32,7 +33,7 @@ import { SocketModule } from './socket/socket.module';
         { path: 'auth-service/v1/auth/resend-otp', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/refresh-token', method: RequestMethod.POST },
-        { path: 'auth-service/v1/auth/deeplink/redirect', method: RequestMethod.GET },
+        { path: 'dl/challenge/:challengeSessionId', method: RequestMethod.GET },
 
         // docs auth-service
         { path: 'auth-service/api', method: RequestMethod.GET },
@@ -61,6 +62,7 @@ import { SocketModule } from './socket/socket.module';
     }),
     SocketModule,
     HealthModule,
+    DeeplinkModule,
   ],
   providers: [
     {

@@ -52,8 +52,9 @@ export class ProxyMiddleware implements NestMiddleware {
     '/storage-service/api',
     '/notification-service/api',
     '/challenge-service/api',
-    '/auth-service/v1/auth/deeplink/redirect',
   ];
+
+  private readonly DEEPLINK_REDIRECT_PATTERN = /^\/dl\/challenge\/[^/]+$/;
 
   constructor(
     private configService: ConfigService,
@@ -65,6 +66,13 @@ export class ProxyMiddleware implements NestMiddleware {
   }
 
   async use(req: Request, res: Response, next: NextFunction) {
+    // Skip proxy for deeplink redirect route - handled by DeeplinkController
+    // Match pattern: /dl/challenge/{challengeSessionId}
+    const pathWithoutQuery = req.originalUrl.split('?')[0];
+    if (this.DEEPLINK_REDIRECT_PATTERN.test(pathWithoutQuery)) {
+      return next();
+    }
+
     const authContext = this.als.getStore() as AuthContext;
     const clientType = this.isSwaggerPath(req.originalUrl)
       ? EClientType.CMS
