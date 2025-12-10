@@ -36,4 +36,5 @@ export enum EEnvConfig {
 
 export enum EJsonConfig {
   LIST_SERVICE = 'LIST_SERVICE',
+  DEEPLINK_CONFIG = 'DEEPLINK_CONFIG',
 }

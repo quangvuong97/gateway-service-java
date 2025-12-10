@@ -6,5 +6,12 @@
     "notification-service": "http://notification-service.dev:3004",
     "storage-service": "http://storage-service.dev:3005",
     "challenge-service": "http://challenge-service.dev:3006"
+  },
+  "DEEPLINK_CONFIG": {
+    "APP_SCHEME": "getx://",
+    "IOS_APP_ID": "id6756160669",
+    "ANDROID_PACKAGE_NAME": "me.getx.app",
+    "PLAY_STORE_URL": "https://play.google.com/store/apps/details?id=me.getx.app",
+    "APP_STORE_URL": "https://apps.apple.com/vn/app/getx/id6756160669?l=vi"
   }
 }
