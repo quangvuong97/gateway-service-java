@@ -21,3 +21,13 @@ export interface GenerateHtmlOptions {
   playStoreUrl: string;
   intentUrl: string | null;
 }
+
+export interface GenerateHtmlOptionsForAll {
+  deeplink: string;
+  platform: Platform;
+  appStoreUrl: string;
+  playStoreUrl: string;
+  intentUrl: string | null;
+  type: string;
+  id: string | number;
+}

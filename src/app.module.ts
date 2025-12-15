@@ -34,6 +34,7 @@ import { SocketModule } from './socket/socket.module';
         { path: 'auth-service/v1/auth/forgot-password', method: RequestMethod.POST },
         { path: 'auth-service/v1/auth/refresh-token', method: RequestMethod.POST },
         { path: 'dl/challenge/:challengeSessionId', method: RequestMethod.GET },
+        { path: 'dl/share', method: RequestMethod.GET },
 
         // docs auth-service
         { path: 'auth-service/api', method: RequestMethod.GET },

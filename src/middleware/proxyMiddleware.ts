@@ -56,6 +56,8 @@ export class ProxyMiddleware implements NestMiddleware {
 
   private readonly DEEPLINK_REDIRECT_PATTERN = /^\/dl\/challenge\/[^/]+$/;
 
+  private readonly DEEPLINK_SHARE_PATTERN = /^\/dl\/share$/;
+
   constructor(
     private configService: ConfigService,
     private readonly internalHttpService: InternalHttpService,
@@ -68,8 +70,9 @@ export class ProxyMiddleware implements NestMiddleware {
   async use(req: Request, res: Response, next: NextFunction) {
     // Skip proxy for deeplink redirect route - handled by DeeplinkController
     // Match pattern: /dl/challenge/{challengeSessionId}
+    // Match pattern: /dl/share
     const pathWithoutQuery = req.originalUrl.split('?')[0];
-    if (this.DEEPLINK_REDIRECT_PATTERN.test(pathWithoutQuery)) {
+    if (this.DEEPLINK_REDIRECT_PATTERN.test(pathWithoutQuery) || this.DEEPLINK_SHARE_PATTERN.test(pathWithoutQuery)) {
       return next();
     }
 

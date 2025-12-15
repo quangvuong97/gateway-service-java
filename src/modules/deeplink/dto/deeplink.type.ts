@@ -4,3 +4,8 @@ export enum Platform {
   DESKTOP = 'desktop',
   UNKNOWN = 'unknown',
 }
+
+export enum DeeplinkType {
+  CHALLENGE = 'challenge',
+  EXAM = 'exam',
+}
