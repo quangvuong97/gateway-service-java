@@ -5,7 +5,7 @@ import { DeeplinkType } from './deeplink.type';
 
 export class DeeplinkQueryDto {
   @ApiProperty({
-    description: 'Loại deeplink: challenges, exams',
+    description: 'Loại deeplink: challenge, exam',
     enum: DeeplinkType,
     example: DeeplinkType.CHALLENGE,
   })

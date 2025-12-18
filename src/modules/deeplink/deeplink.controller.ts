@@ -39,9 +39,9 @@ export class DeeplinkController {
   })
   @ApiQuery({
     name: 'type',
-    description: 'Loại deeplink: challenges, exams',
-    enum: ['challenges', 'exams'],
-    example: 'challenges',
+    description: 'Loại deeplink: challenge, exam',
+    enum: ['challenge', 'exam'],
+    example: 'challenge',
   })
   @ApiQuery({ name: 'id', description: 'ID của resource', type: Number, example: 14 })
   @ApiQuery({

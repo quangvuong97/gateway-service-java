@@ -5,12 +5,12 @@ import { DeeplinkType } from './deeplink.type';
 
 export class DeeplinkRequestDto {
   @ApiProperty({
-    description: 'Loại deeplink: challenges, exams, posts, users, events',
+    description: 'Loại deeplink: challenge, exam',
     enum: DeeplinkType,
     example: DeeplinkType.CHALLENGE,
   })
   @IsNotEmpty({ message: 'Type is required' })
-  @IsEnum(DeeplinkType, { message: 'Type must be one of: challenges, exams, posts, users, events' })
+  @IsEnum(DeeplinkType, { message: 'Type must be one of: challenge, exam' })
   @Transform(({ value }) => value?.toLowerCase())
   type: DeeplinkType;
 

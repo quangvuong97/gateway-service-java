@@ -116,17 +116,42 @@ export class DeeplinkService {
       background: rgba(255, 255, 255, 0.3);
       transform: translateY(-2px);
     }
+    .success-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+    .success-message {
+      display: none;
+    }
+    .success-message.show {
+      display: block;
+    }
+    .loading-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .loading-content.hide {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="loader"></div>
-  <div class="message">Đang mở ứng dụng...</div>
-  <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
-    Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới
+  <div id="loading-content" class="loading-content">
+    <div class="loader"></div>
+    <div class="message">Đang mở ứng dụng...</div>
+    <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
+      Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới
+    </div>
+    <a href="${storeUrl}" class="fallback-link" id="store-link" style="display: none;">
+      ${platform === Platform.IOS ? 'Mở App Store' : 'Mở Play Store'}
+    </a>
   </div>
-  <a href="${storeUrl}" class="fallback-link" id="store-link" style="display: none;">
-    ${platform === Platform.IOS ? 'Mở App Store' : 'Mở Play Store'}
-  </a>
+  
+  <div id="success-content" class="success-message">
+    <div class="success-icon">✓</div>
+    <div class="message" id="success-message-text">Bạn đã được điều hướng đến Ứng dụng</div>
+  </div>
 
   <script>
     (function() {
@@ -136,14 +161,38 @@ export class DeeplinkService {
       const platform = ${JSON.stringify(platform)};
       
       let appOpened = false;
+      let redirectedToStore = false;
       let timeoutId;
       const TIMEOUT_DURATION = 1500; // 1.5 seconds
+      
+      const loadingContent = document.getElementById('loading-content');
+      const successContent = document.getElementById('success-content');
+      const successMessageText = document.getElementById('success-message-text');
+      
+      // Show success message when user returns to browser
+      const showSuccessMessage = () => {
+        if (loadingContent && successContent && successMessageText) {
+          loadingContent.classList.add('hide');
+          successContent.classList.add('show');
+          
+          if (appOpened) {
+            successMessageText.textContent = 'Bạn đã được điều hướng đến Ứng dụng';
+          } else if (redirectedToStore) {
+            successMessageText.textContent = 'Bạn đã được điều hướng đến Store';
+          }
+        }
+      };
       
       // Track if page becomes hidden (app opened)
       const handleVisibilityChange = () => {
         if (document.hidden) {
           appOpened = true;
           clearTimeout(timeoutId);
+        } else {
+          // Page becomes visible again (user returned to browser)
+          if (appOpened || redirectedToStore) {
+            showSuccessMessage();
+          }
         }
       };
       
@@ -153,9 +202,17 @@ export class DeeplinkService {
         clearTimeout(timeoutId);
       };
       
+      // Track page focus (when user returns)
+      const handleFocus = () => {
+        if (appOpened || redirectedToStore) {
+          showSuccessMessage();
+        }
+      };
+      
       document.addEventListener('visibilitychange', handleVisibilityChange);
       window.addEventListener('pagehide', handleVisibilityChange);
       window.addEventListener('blur', handleBlur);
+      window.addEventListener('focus', handleFocus);
       
       // Try to open the app
       const tryOpenApp = () => {
@@ -171,6 +228,7 @@ export class DeeplinkService {
       // Fallback to store if app doesn't open
       const fallbackToStore = () => {
         if (!appOpened) {
+          redirectedToStore = true;
           const storeLink = document.getElementById('store-link');
           if (storeLink) {
             storeLink.style.display = 'inline-block';
@@ -189,13 +247,6 @@ export class DeeplinkService {
       
       // Set timeout for fallback
       timeoutId = setTimeout(fallbackToStore, TIMEOUT_DURATION);
-      
-      // Clean up event listeners after timeout
-      setTimeout(() => {
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-        window.removeEventListener('pagehide', handleVisibilityChange);
-        window.removeEventListener('blur', handleBlur);
-      }, TIMEOUT_DURATION + 1000);
     })();
   </script>
 </body>
@@ -407,17 +458,42 @@ export class DeeplinkService {
         background: rgba(255, 255, 255, 0.3);
         transform: translateY(-2px);
       }
+      .success-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+      }
+      .success-message {
+        display: none;
+      }
+      .success-message.show {
+        display: block;
+      }
+      .loading-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .loading-content.hide {
+        display: none;
+      }
     </style>
   </head>
   <body>
-    <div class="loader"></div>
-    <div class="message">Đang mở ứng dụng...</div>
-    <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
-      Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới
+    <div id="loading-content" class="loading-content">
+      <div class="loader"></div>
+      <div class="message">Đang mở ứng dụng...</div>
+      <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
+        Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới
+      </div>
+      <a href="${storeUrl}" class="fallback-link" id="store-link" style="display: none;">
+        ${platform === Platform.IOS ? 'Mở App Store' : 'Mở Play Store'}
+      </a>
     </div>
-    <a href="${storeUrl}" class="fallback-link" id="store-link" style="display: none;">
-      ${platform === Platform.IOS ? 'Mở App Store' : 'Mở Play Store'}
-    </a>
+    
+    <div id="success-content" class="success-message">
+      <div class="success-icon">✓</div>
+      <div class="message" id="success-message-text">Bạn đã được điều hướng đến Ứng dụng</div>
+    </div>
   
     <script>
       (function() {
@@ -427,14 +503,38 @@ export class DeeplinkService {
         const platform = ${JSON.stringify(platform)};
         
         let appOpened = false;
+        let redirectedToStore = false;
         let timeoutId;
         const TIMEOUT_DURATION = 1500; // 1.5 seconds
+        
+        const loadingContent = document.getElementById('loading-content');
+        const successContent = document.getElementById('success-content');
+        const successMessageText = document.getElementById('success-message-text');
+        
+        // Show success message when user returns to browser
+        const showSuccessMessage = () => {
+          if (loadingContent && successContent && successMessageText) {
+            loadingContent.classList.add('hide');
+            successContent.classList.add('show');
+            
+            if (appOpened) {
+              successMessageText.textContent = 'Bạn đã được điều hướng đến Ứng dụng';
+            } else if (redirectedToStore) {
+              successMessageText.textContent = 'Bạn đã được điều hướng đến Store';
+            }
+          }
+        };
         
         // Track if page becomes hidden (app opened)
         const handleVisibilityChange = () => {
           if (document.hidden) {
             appOpened = true;
             clearTimeout(timeoutId);
+          } else {
+            // Page becomes visible again (user returned to browser)
+            if (appOpened || redirectedToStore) {
+              showSuccessMessage();
+            }
           }
         };
         
@@ -444,9 +544,17 @@ export class DeeplinkService {
           clearTimeout(timeoutId);
         };
         
+        // Track page focus (when user returns)
+        const handleFocus = () => {
+          if (appOpened || redirectedToStore) {
+            showSuccessMessage();
+          }
+        };
+        
         document.addEventListener('visibilitychange', handleVisibilityChange);
         window.addEventListener('pagehide', handleVisibilityChange);
         window.addEventListener('blur', handleBlur);
+        window.addEventListener('focus', handleFocus);
         
         // Try to open the app
         const tryOpenApp = () => {
@@ -462,6 +570,7 @@ export class DeeplinkService {
         // Fallback to store if app doesn't open
         const fallbackToStore = () => {
           if (!appOpened) {
+            redirectedToStore = true;
             const storeLink = document.getElementById('store-link');
             if (storeLink) {
               storeLink.style.display = 'inline-block';
@@ -480,13 +589,6 @@ export class DeeplinkService {
         
         // Set timeout for fallback
         timeoutId = setTimeout(fallbackToStore, TIMEOUT_DURATION);
-        
-        // Clean up event listeners after timeout
-        setTimeout(() => {
-          document.removeEventListener('visibilitychange', handleVisibilityChange);
-          window.removeEventListener('pagehide', handleVisibilityChange);
-          window.removeEventListener('blur', handleBlur);
-        }, TIMEOUT_DURATION + 1000);
       })();
     </script>
   </body>
