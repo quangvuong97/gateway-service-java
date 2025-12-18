@@ -4,6 +4,7 @@ import { EJsonConfig } from 'src/common/constants';
 import { BadRequestException } from 'src/common/exceptions/badRequest.exception';
 import { Platform, DeeplinkType } from './dto/deeplink.type';
 import { DeeplinkConfig, GenerateHtmlOptions, GenerateHtmlOptionsForAll, StoreUrls } from './dto/deeplink.response';
+import { TRACKING_PARAMS } from './constants/tracking-params.constant';
 
 @Injectable()
 export class DeeplinkService {
@@ -371,8 +372,9 @@ export class DeeplinkService {
 
   /**
    * Sanitize query params by removing reserved keywords that conflict with path params
+   * and tracking parameters from social media platforms (Zalo, Facebook, Google, etc.)
    * @param queryParams - Raw query params
-   * @returns Sanitized query params without reserved keywords
+   * @returns Sanitized query params without reserved keywords and tracking params
    */
   sanitizeQueryParams(queryParams: Record<string, string>): Record<string, string> {
     if (!queryParams || Object.keys(queryParams).length === 0) {
@@ -380,11 +382,13 @@ export class DeeplinkService {
     }
 
     const reservedKeywords = ['type', 'id']; // Các keywords không được dùng trong query
+    const lowerTrackingParams = TRACKING_PARAMS.map((p) => p.toLowerCase());
     const sanitized: Record<string, string> = {};
 
     Object.keys(queryParams).forEach((key) => {
-      // Skip reserved keywords
-      if (!reservedKeywords.includes(key.toLowerCase())) {
+      const lowerKey = key.toLowerCase();
+      // Skip reserved keywords and tracking parameters
+      if (!reservedKeywords.includes(lowerKey) && !lowerTrackingParams.includes(lowerKey)) {
         sanitized[key] = queryParams[key];
       }
     });

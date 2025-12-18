@@ -1,8 +1,21 @@
-import { Controller, Get, Header, Param, Query, Req, Res, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Param,
+  Query,
+  Req,
+  Res,
+  UsePipes,
+  UseInterceptors,
+  ValidationPipe,
+} from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Request, Response } from 'express';
 import { DeeplinkService } from './deeplink.service';
 import { DeeplinkQueryDto } from './dto/deeplink.query';
+import { FilterTrackingParamsPipe } from './pipes/filter-tracking-params.pipe';
+import { FilterTrackingParamsInterceptor } from './interceptors/filter-tracking-params.interceptor';
 
 @ApiTags('DeepLink')
 @Controller('dl')
@@ -56,7 +69,9 @@ export class DeeplinkController {
     required: false,
   })
   @Header('Content-Type', 'text/html')
+  @UseInterceptors(FilterTrackingParamsInterceptor) // Filter tracking params from req.query before pipes
   @UsePipes(
+    new FilterTrackingParamsPipe(), // Secondary defense layer for @Query() decorator
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: false, // Allow additional query params (filter, sort, etc.)
@@ -70,7 +85,7 @@ export class DeeplinkController {
     const userAgent = req.headers['user-agent'] || '';
     const platform = this.deeplinkService.detectPlatform(userAgent);
 
-    // Extract additional params ngoài type, id và queryParams
+    // Extract additional params ngoài type, id và queryParams (already filtered)
     const { type, id, queryParams, ...additionalParams } = req.query;
 
     // Parse và merge query params (logic xử lý ở service)
