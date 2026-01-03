@@ -14,14 +14,6 @@ export interface StoreUrls {
   intentUrl: string | null;
 }
 
-export interface GenerateHtmlOptions {
-  deeplink: string;
-  platform: Platform;
-  appStoreUrl: string;
-  playStoreUrl: string;
-  intentUrl: string | null;
-}
-
 export interface GenerateHtmlOptionsForAll {
   deeplink: string;
   platform: Platform;
