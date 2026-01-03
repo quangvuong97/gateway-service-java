@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import * as cookieParser from 'cookie-parser';
@@ -23,6 +23,16 @@ async function bootstrap() {
   const port = configService.get(EEnvConfig.API_PORT) || 3000;
 
   app.useGlobalFilters(new RequestExceptionsFilter());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Remove properties that don't have decorators
+      forbidNonWhitelisted: false, // Throw error if non-whitelisted properties are present
+      transform: true, // Automatically transform payloads to DTO instances
+      transformOptions: {
+        enableImplicitConversion: true, // Enable implicit type conversion
+      },
+    }),
+  );
   app.use(cookieParser());
   app.enableCors({ origin: '*' });
 
