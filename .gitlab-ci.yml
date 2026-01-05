@@ -1,9 +1,5 @@
 variables:
   HARBOR_IMAGE: gateway-service
-  HARBOR_HOST: 'harbor.edtexco.com'
-  HARBOR_PROJECT: 'getx'
-  HARBOR_USERNAME: 'admin'
-  HARBOR_PASSWORD: 'Harbor12345'
   DOCKER_IMAGE: '$HARBOR_HOST/$HARBOR_PROJECT/${HARBOR_IMAGE}'
 
 stages:
