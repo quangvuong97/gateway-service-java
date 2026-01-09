@@ -1,11 +1,11 @@
 {
   "LIST_SERVICE": {
-    "auth-service": "http://auth-service.dev:3001",
-    "user-service": "http://user-service.dev:3002",
-    "content-service": "http://content-service.dev:3003",
-    "notification-service": "http://notification-service.dev:3004",
-    "storage-service": "http://storage-service.dev:3005",
-    "challenge-service": "http://challenge-service.dev:3006"
+    "auth-service": "http://auth-service.production-ns:3001",
+    "user-service": "http://user-service.production-ns:3002",
+    "content-service": "http://content-service.production-ns:3003",
+    "notification-service": "http://notification-service.production-ns:3004",
+    "storage-service": "http://storage-service.production-ns:3005",
+    "challenge-service": "http://challenge-service.production-ns:3006"
   },
   "DEEPLINK_CONFIG": {
     "APP_SCHEME": "getx://",
