@@ -1,0 +1,55 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        opaquetoken:
+          client-id: ${CLIENT_USERNAME}
+          client-secret: ${CLIENT_PASSWORD}
+          internal-client-id: ${INTERNAL_USERNAME}
+          internal-client-secret: ${INTERNAL_PASSWORD}
+          introspection-uri: ${OAUTH2_INTROSPECTION_URI}
+      permit-patterns:
+        - pattern: "gateway-service/swagger-ui/**"
+        - pattern: "auth-service/api/**"
+        - pattern: "user-service/api/**"
+        - pattern: "content-service/api/**"
+        - pattern: "storage-service/api/**"
+        - pattern: "notification-service/api/**"
+        - pattern: "challenge-service/api/**"
+
+        - pattern: "gateway-service/api-json/**"
+        - pattern: "auth-service/api-json"
+        - pattern: "user-service/api-json"
+        - pattern: "content-service/api-json"
+        - pattern: "storage-service/api-json"
+        - pattern: "notification-service/api-json"
+        - pattern: "challenge-service/api-json"
+
+        - pattern: "auth-service/v1/auth/app/sign-up"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/app/sign-in"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/app/social"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/app/guest"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/recruiter/sign-in"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/admin/sign-in"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/verify-otp/account"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/verify-otp/forgot-password"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/verify-otp"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/reset-password"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/resend-otp"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/forgot-password"
+          method: "POST"
+        - pattern: "auth-service/v1/auth/refresh-token"
+          method: "POST"
+        - pattern: "dl/share"
+          method: "GET"

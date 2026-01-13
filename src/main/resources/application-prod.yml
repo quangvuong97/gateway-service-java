@@ -1,0 +1,10 @@
+app:
+  deeplink:
+    scheme: getx://
+  store:
+    ios: https://apps.apple.com/vn/app/getx/id6756160669?l=vi
+    android: https://play.google.com/store/apps/details?id=me.getx.app
+  android:
+    package: me.getx.app
+  ios:
+    appid: id6756160669

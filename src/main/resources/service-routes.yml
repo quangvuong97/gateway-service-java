@@ -1,0 +1,51 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        # Auth Service
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL}
+          predicates:
+            - Path=/auth-service/**
+          filters:
+            - StripPrefix=1
+
+        # User Service
+        - id: user-service
+          uri: ${USER_SERVICE_URL}
+          predicates:
+            - Path=/user-service/**
+          filters:
+            - StripPrefix=1
+
+        # Content service
+        - id: content-service
+          uri: ${CONTENT_SERVICE_URL}
+          predicates:
+            - Path=/content-service/**
+          filters:
+            - StripPrefix=1
+
+        # Notification service
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL}
+          predicates:
+            - Path=/notification-service/**
+          filters:
+            - StripPrefix=1
+
+        # Storage service
+        - id: storage-service
+          uri: ${STORAGE_SERVICE_URL}
+          predicates:
+            - Path=/storage-service/**
+          filters:
+            - StripPrefix=1
+
+        # Challenge service
+        - id: challenge-service
+          uri: ${CHALLENGE_SERVICE_URL}
+          predicates:
+            - Path=/challenge-service/**
+          filters:
+            - StripPrefix=1

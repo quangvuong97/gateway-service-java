@@ -1,0 +1,23 @@
+spring:
+  main:
+    web-application-type: reactive
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Disable Eureka client in test
+spring.cloud.discovery.enabled: false
+
+# Disable circuit breaker in test
+spring.cloud.circuit.breaker.enabled: false
+
+# Disable rate limiting in test
+spring.cloud.gateway.filter.ratelimit.enabled: false

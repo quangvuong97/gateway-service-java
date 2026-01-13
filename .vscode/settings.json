@@ -1,0 +1,16 @@
+{
+  "java.format.settings.url": "https://raw.githubusercontent.com/google/styleguide/gh-pages/intellij-java-google-style.xml",
+  "java.format.settings.profile": "GoogleStyle",
+  "java.format.settings.imports.onDemand": false,
+  "java.format.settings.imports.regexp": "^[a-z.]*",
+  "[java]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "redhat.java",
+    "editor.tabSize": 2
+  },
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "cSpell.words": [
+    "springframework"
+  ]
+}
