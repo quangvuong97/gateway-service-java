@@ -1,22 +1,17 @@
 # Build stage
-FROM maven:3.9.12-openjdk-21 AS builder
+FROM maven:3.9.12-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
 
 # Copy pom.xml
 COPY pom.xml .
 
-# Download dependencies
-RUN mvn dependency:go-offline -B
-
-# Copy source code
+# Copy source code and build application
 COPY src ./src
-
-# Build application
 RUN mvn clean package -DskipTests
 
 # Runtime stage
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
