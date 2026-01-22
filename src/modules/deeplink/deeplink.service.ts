@@ -99,95 +99,339 @@ export class DeeplinkService {
 
     // Original mobile HTML for iOS/Android
     return `
-  <!DOCTYPE html>
-  <html>
+  <!doctype html>
+<html lang="vi">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đang mở ứng dụng...</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="https://cms.getx.me/getx-favicon.png" />
+    <title>GetX - Đang mở ứng dụng</title>
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="GetX - Ứng dụng học tập và thử thách" />
+    <meta name="description" content="Tải ứng dụng GetX để tham gia các thử thách học tập thú vị. Nền tảng học tập hiện đại với nhiều tính năng hấp dẫn." />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://getx.me/" />
+    <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta property="og:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <meta property="og:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="GetX" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://getx.me/" />
+    <meta property="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta property="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <meta property="twitter:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
     ${smartBanner}
     <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         min-height: 100vh;
         margin: 0;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: linear-gradient(135deg, #0f1724 0%, #1e293b 50%, #0f1724 100%);
+        background-size: 200% 200%;
+        animation: gradientShift 8s ease infinite;
+        color: #e6eef8;
         text-align: center;
         padding: 20px;
+        position: relative;
+        overflow-x: hidden;
       }
+
+      @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      /* Decorative background elements */
+      body::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(54, 64, 224, 0.1) 0%, transparent 70%);
+        animation: pulse 4s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 420px;
+        width: 100%;
+        animation: fadeInUp 0.6s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(54, 64, 224, 0.2);
+        border-radius: 24px;
+        padding: 40px 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(54, 64, 224, 0.1);
+        margin-bottom: 24px;
+      }
+
+      .logo-container {
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .logo {
+        width: 180px;
+        height: 180px;
+        margin: 0 auto;
+      }
+
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .loader-container {
+        margin: 32px 0;
+      }
+
       .loader {
-        border: 4px solid rgba(255, 255, 255, 0.3);
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 24px;
+        border: 6px solid rgba(54, 64, 224, 0.2);
+        border-top: 6px solid #3640E0;
         border-radius: 50%;
-        border-top: 4px solid white;
-        width: 50px;
-        height: 50px;
         animation: spin 1s linear infinite;
-        margin-bottom: 20px;
       }
+
       @keyframes spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
       }
+
+
       .message {
-        font-size: 18px;
-        margin-bottom: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #e6eef8;
+        line-height: 1.4;
       }
+
+      .sub-message {
+        font-size: 15px;
+        color: #9fb0c8;
+        line-height: 1.6;
+        margin-top: 8px;
+      }
+
+      .dots {
+        display: inline-flex;
+        gap: 6px;
+        margin-top: 16px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3640E0;
+        animation: dotPulse 1.4s ease-in-out infinite;
+      }
+
+      .dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes dotPulse {
+        0%, 100% {
+          opacity: 0.3;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
       .fallback-link {
-        margin-top: 30px;
-        padding: 15px 30px;
-        background: rgba(255, 255, 255, 0.2);
-        border: 2px solid white;
-        border-radius: 25px;
-        color: white;
+        margin-top: 24px;
+        padding: 16px 32px;
+        background: linear-gradient(135deg, #3640E0 0%, #4a56f0 100%);
+        border: none;
+        border-radius: 16px;
+        color: #ffffff;
         text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        transition: all 0.3s;
-      }
-      .fallback-link:hover {
-        background: rgba(255, 255, 255, 0.3);
-        transform: translateY(-2px);
-      }
-      .success-icon {
-        font-size: 60px;
-        margin-bottom: 20px;
-      }
-      .success-message {
-        display: none;
-      }
-      .success-message.show {
-        display: block;
-      }
-      .loading-content {
-        display: flex;
-        flex-direction: column;
+        display: inline-flex;
         align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(54, 64, 224, 0.4);
+        cursor: pointer;
+        animation: buttonPulse 2s ease-in-out infinite;
       }
-      .loading-content.hide {
+
+      .fallback-link:hover,
+      .fallback-link:active {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 30px rgba(54, 64, 224, 0.6);
+      }
+
+      @keyframes buttonPulse {
+        0%, 100% {
+          box-shadow: 0 4px 20px rgba(54, 64, 224, 0.4);
+        }
+        50% {
+          box-shadow: 0 4px 30px rgba(54, 64, 224, 0.7);
+        }
+      }
+
+      .fallback-link.hidden {
         display: none;
+      }
+
+      .fallback-link.visible {
+        display: inline-flex;
+        animation: slideUp 0.4s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .info-text {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 20px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 32px 24px;
+          border-radius: 20px;
+        }
+
+        .logo {
+          width: 150px;
+          height: 150px;
+        }
+
+        .message {
+          font-size: 18px;
+        }
+
+        .sub-message {
+          font-size: 14px;
+        }
+      }
+
+      @media (prefers-color-scheme: light) {
+        body {
+          background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%);
+          color: #0f1724;
+        }
+
+        .card {
+          background: rgba(255, 255, 255, 0.9);
+          border-color: rgba(54, 64, 224, 0.3);
+        }
+
+        .message {
+          color: #0f1724;
+        }
+
+        .sub-message {
+          color: #475569;
+        }
       }
     </style>
   </head>
   <body>
-    <div id="loading-content" class="loading-content">
-      <div class="loader"></div>
-      <div class="message">Đang mở ứng dụng...</div>
-      <div style="font-size: 14px; opacity: 0.8; margin-top: 10px;">
-        Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới
+    <div class="container">
+      <div class="card">
+        <div class="logo-container">
+          <div class="logo">
+            <img src="https://storage.googleapis.com/getx-prod/logo/logo-get-x.png" alt="GetX Logo" />
+          </div>
+        </div>
+
+        <div class="loader-container">
+          <div class="loader"></div>
+          <div class="message">Đang mở ứng dụng...</div>
+          <div class="dots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <div class="sub-message">
+          Vui lòng đợi trong giây lát
+        </div>
+
+        <a
+          href="https://play.google.com/store/apps/details?id=me.getx.app"
+          class="fallback-link hidden"
+          id="store-link"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path>
+          </svg>
+          Mở Play Store
+        </a>
+
+        <div class="info-text" id="info-text" style="display: none">
+          Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên trên
+        </div>
       </div>
-      <a href="${storeUrl}" class="fallback-link" id="store-link" style="display: none;">
-        ${platform === Platform.IOS ? 'Mở App Store' : 'Mở Play Store'}
-      </a>
-    </div>
-    
-    <div id="success-content" class="success-message">
-      <div class="success-icon">✓</div>
-      <div class="message" id="success-message-text">Bạn đã được điều hướng đến Ứng dụng</div>
     </div>
   
     <script>
@@ -202,33 +446,19 @@ export class DeeplinkService {
         let timeoutId;
         const TIMEOUT_DURATION = 1500; // 1.5 seconds
         
-        const loadingContent = document.getElementById('loading-content');
-        const successContent = document.getElementById('success-content');
-        const successMessageText = document.getElementById('success-message-text');
-        
-        // Show success message when user returns to browser
-        const showSuccessMessage = () => {
-          if (loadingContent && successContent && successMessageText) {
-            loadingContent.classList.add('hide');
-            successContent.classList.add('show');
-            
-            if (appOpened) {
-              successMessageText.textContent = 'Bạn đã được điều hướng đến Ứng dụng';
-            } else if (redirectedToStore) {
-              successMessageText.textContent = 'Bạn đã được điều hướng đến Store';
-            }
-          }
-        };
+        // Get DOM elements
+        const storeLink = document.getElementById("store-link");
+        const infoText = document.getElementById("info-text");
+        const messageEl = document.querySelector(".message");
+        const subMessageEl = document.querySelector(".sub-message");
         
         // Track if page becomes hidden (app opened)
         const handleVisibilityChange = () => {
           if (document.hidden) {
             appOpened = true;
             clearTimeout(timeoutId);
-          } else {
-            // Page becomes visible again (user returned to browser)
-            if (appOpened || redirectedToStore) {
-              showSuccessMessage();
+            if (messageEl) {
+              messageEl.textContent = "Đang chuyển đến ứng dụng...";
             }
           }
         };
@@ -237,6 +467,9 @@ export class DeeplinkService {
         const handleBlur = () => {
           appOpened = true;
           clearTimeout(timeoutId);
+          if (messageEl) {
+            messageEl.textContent = "Đang chuyển đến ứng dụng...";
+          }
         };
         
         // Track page focus (when user returns)
@@ -246,14 +479,13 @@ export class DeeplinkService {
           }
         };
         
-        document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('pagehide', handleVisibilityChange);
-        window.addEventListener('blur', handleBlur);
-        window.addEventListener('focus', handleFocus);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        window.addEventListener("pagehide", handleVisibilityChange);
+        window.addEventListener("blur", handleBlur);
         
         // Try to open the app
         const tryOpenApp = () => {
-          if (platform === 'android' && intentUrl) {
+          if (platform === "android" && intentUrl) {
             // Use Intent URL for Android (better detection)
             window.location.href = intentUrl;
           } else {
@@ -265,15 +497,32 @@ export class DeeplinkService {
         // Fallback to store if app doesn't open
         const fallbackToStore = () => {
           if (!appOpened) {
-            redirectedToStore = true;
-            const storeLink = document.getElementById('store-link');
+            // Show fallback button with animation
             if (storeLink) {
-              storeLink.style.display = 'inline-block';
+              storeLink.classList.remove("hidden");
+              storeLink.classList.add("visible");
             }
+            
+            // Show info text
+            if (infoText) {
+              infoText.style.display = "block";
+              setTimeout(() => {
+                infoText.style.opacity = "1";
+              }, 100);
+            }
+
+            // Update messages
+            if (messageEl) {
+              messageEl.textContent = "Ứng dụng chưa được cài đặt?";
+            }
+            if (subMessageEl) {
+              subMessageEl.textContent = "Nhấn nút bên dưới để tải ứng dụng";
+            }
+
             // Auto redirect after showing the link for a moment
             setTimeout(() => {
-              if (!appOpened) {
-                window.location.href = storeUrl;
+              if (!appOpened && storeUrl01 !== "#") {
+                window.location.href = storeUrl01;
               }
             }, 1000);
           }
@@ -284,6 +533,16 @@ export class DeeplinkService {
         
         // Set timeout for fallback
         timeoutId = setTimeout(fallbackToStore, TIMEOUT_DURATION);
+
+        // Clean up event listeners after timeout
+        setTimeout(() => {
+          document.removeEventListener(
+            "visibilitychange",
+            handleVisibilityChange,
+          );
+          window.removeEventListener("pagehide", handleVisibilityChange);
+          window.removeEventListener("blur", handleBlur);
+        }, TIMEOUT_DURATION + 1000);
       })();
     </script>
   </body>
