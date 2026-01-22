@@ -188,8 +188,8 @@ export class DeeplinkService {
     <meta property="og:site_name" content="GetX" />
     <meta property="og:locale" content="vi_VN" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Twitter Card - Using summary for compact preview (small image on left) -->
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@GetX" />
     <meta name="twitter:creator" content="@GetX" />
     <meta name="twitter:url" content="${ogUrl}" />
