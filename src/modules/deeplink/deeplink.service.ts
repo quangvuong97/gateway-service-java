@@ -108,25 +108,35 @@ export class DeeplinkService {
     <title>GetX - Đang mở ứng dụng</title>
 
     <!-- Primary Meta Tags -->
-    <meta name="title" content="GetX - Ứng dụng học tập và thử thách" />
-    <meta name="description" content="Tải ứng dụng GetX để tham gia các thử thách học tập thú vị. Nền tảng học tập hiện đại với nhiều tính năng hấp dẫn." />
+    <meta name="title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta name="description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://getx.me/" />
+    <meta property="og:url" content="https://api-dev.getx.me/dl/share" id="og-url" />
     <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta property="og:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
     <meta property="og:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:secure_url" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
     <meta property="og:site_name" content="GetX" />
+    <meta property="og:locale" content="vi_VN" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://getx.me/" />
-    <meta property="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
-    <meta property="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
-    <meta property="twitter:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://api-dev.getx.me/dl/share" id="twitter-url" />
+    <meta name="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta name="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <meta name="twitter:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta name="twitter:image:alt" content="GetX Logo" />
+
+    <!-- Additional Meta Tags -->
+    <meta name="theme-color" content="#3640E0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
     ${smartBanner}
     <style>
       * {
@@ -436,6 +446,13 @@ export class DeeplinkService {
   
     <script>
       (function() {
+        // Set dynamic OG URL from current page URL
+        const currentUrl = window.location.href;
+        const ogUrlElement = document.getElementById('og-url');
+        const twitterUrlElement = document.getElementById('twitter-url');
+        if (ogUrlElement) ogUrlElement.setAttribute('content', currentUrl);
+        if (twitterUrlElement) twitterUrlElement.setAttribute('content', currentUrl);
+
         const deeplink = ${JSON.stringify(deeplink)};
         const storeUrl = ${JSON.stringify(storeUrl)};
         const intentUrl = ${JSON.stringify(intentUrl)};
