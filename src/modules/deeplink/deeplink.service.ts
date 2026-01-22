@@ -148,6 +148,127 @@ export class DeeplinkService {
     return { appStoreUrl, playStoreUrl, intentUrl };
   }
 
+  /**
+   * Generate HTML error page for bad request
+   * @returns HTML string with error message
+   */
+  generateBadRequestHTML(): string {
+    return `
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bad Request</title>
+  </head>
+  <body>
+    <h1>Bad Request</h1>
+    <p>Missing required parameters: type and id</p>
+    <p>Example: /dl/share?type=challenge&id=14</p>
+  </body>
+</html>
+    `.trim();
+  }
+
+  /**
+   * Generate HTML with default meta tags only (for crawlers accessing URL without params)
+   * @param fullUrl - Full URL for og:url
+   * @returns HTML string with meta tags only
+   */
+  generateDefaultMetaTagsHTML(fullUrl: string): string {
+    const ogUrl = fullUrl || 'https://api-dev.getx.me/dl/share';
+
+    return `
+<!doctype html>
+<html lang="vi" prefix="og: https://ogp.me/ns#">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="https://cms.getx.me/getx-favicon.png" />
+    <title>GetX - Đang mở ứng dụng</title>
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta name="description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+
+    <!-- Open Graph / Facebook / Zalo / Telegram / Message -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${ogUrl}" />
+    <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta property="og:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <meta property="og:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta property="og:image:secure_url" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="200" />
+    <meta property="og:image:height" content="200" />
+    <meta property="og:image:alt" content="GetX Logo" />
+    <meta property="og:site_name" content="GetX" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="fb:app_id" content="" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@GetX" />
+    <meta name="twitter:creator" content="@GetX" />
+    <meta name="twitter:url" content="${ogUrl}" />
+    <meta name="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
+    <meta name="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <meta name="twitter:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
+    <meta name="twitter:image:alt" content="GetX Logo" />
+  </head>
+  <body>
+    <h1>GetX</h1>
+    <p>Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn.</p>
+  </body>
+</html>
+    `.trim();
+  }
+
+  /**
+   * Handle deeplink request and generate appropriate HTML response
+   * @param query - Query parameters
+   * @param userAgent - User agent string
+   * @param fullUrl - Full URL for og:url meta tag
+   * @returns Object with html content and status code
+   */
+  handleDeeplinkRequest(
+    query: DeeplinkQueryDto,
+    userAgent: string,
+    fullUrl: string,
+  ): { html: string; statusCode: number; shouldCache: boolean } {
+    const isCrawler = this.isSocialMediaCrawler(userAgent);
+
+    // If crawler and missing required params, return HTML with default meta tags
+    if (isCrawler && (!query.type || !query.id)) {
+      const html = this.generateDefaultMetaTagsHTML(fullUrl);
+      return { html, statusCode: 200, shouldCache: true };
+    }
+
+    // Validate required params for non-crawler requests
+    if (!query.type || !query.id) {
+      const html = this.generateBadRequestHTML();
+      return { html, statusCode: 400, shouldCache: false };
+    }
+
+    // Generate full deeplink HTML with redirect logic
+    const platform = this.detectPlatform(userAgent);
+    const deeplink = this.buildDeeplinkForAll(query);
+    const { appStoreUrl, playStoreUrl, intentUrl } = this.getStoreUrlsForAll(query, platform);
+
+    const html = this.generateSmartRedirectHTMLForAll({
+      deeplink,
+      platform,
+      appStoreUrl,
+      playStoreUrl,
+      intentUrl,
+      type: query.type,
+      id: query.id,
+      fullUrl,
+      isCrawler,
+    });
+
+    return { html, statusCode: 200, shouldCache: isCrawler };
+  }
+
   generateSmartRedirectHTMLForAll(options: GenerateHtmlOptionsForAll): string {
     const { deeplink, platform, appStoreUrl, playStoreUrl, intentUrl, fullUrl, isCrawler } = options;
 

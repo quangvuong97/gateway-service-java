@@ -8,21 +8,23 @@ export class DeeplinkQueryDto {
     description: 'Loại deeplink: challenge, exam',
     enum: DeeplinkType,
     example: DeeplinkType.CHALLENGE,
+    required: false,
   })
-  @IsOptional({ message: 'Type is required' })
+  @IsOptional()
   @IsEnum(DeeplinkType, { message: 'Type must be one of: challenges, exams' })
   @Transform(({ value }) => value?.toLowerCase())
-  type: DeeplinkType;
+  type?: DeeplinkType;
 
   @ApiProperty({
     description: 'ID của resource',
     example: '14',
     type: Number,
+    required: false,
   })
-  @IsOptional({ message: 'ID is required' })
+  @IsOptional()
   @Type(() => Number)
   @IsNumber({ allowNaN: false, allowInfinity: false }, { message: 'ID must be a number' })
-  id: number;
+  id?: number;
 
   @ApiProperty({
     description:

@@ -18,8 +18,9 @@ export class DeeplinkController {
     description: 'Loại deeplink: challenge, exam',
     enum: ['challenge', 'exam'],
     example: 'challenge',
+    required: false,
   })
-  @ApiQuery({ name: 'id', description: 'ID của resource', type: Number, example: 14 })
+  @ApiQuery({ name: 'id', description: 'ID của resource', type: Number, example: 14, required: false })
   @ApiQuery({
     name: 'queryParams',
     description: 'Query parameters bổ sung đã URL encode (optional). Ví dụ: queryParams=tab%3Ddetails%26mode%3Dpreview',
@@ -33,39 +34,21 @@ export class DeeplinkController {
   })
   @Header('Content-Type', 'text/html')
   async redirectToDeepLinkForAll(@Query() query: DeeplinkQueryDto, @Req() req: Request, @Res() res: Response) {
-    if (!query.type || !query.id) {
-      return true;
-    }
-
     const { headers, protocol, originalUrl } = req;
     const userAgent = headers['user-agent'] || '';
-    const platform = this.deeplinkService.detectPlatform(userAgent);
-    const isCrawler = this.deeplinkService.isSocialMediaCrawler(userAgent);
 
     // Build full URL for og:url meta tag
     const host = req.get('host');
     const fullUrl = `${protocol}://${host}${originalUrl}`;
 
-    const deeplink = this.deeplinkService.buildDeeplinkForAll(query);
-    const { appStoreUrl, playStoreUrl, intentUrl } = this.deeplinkService.getStoreUrlsForAll(query, platform);
+    // Handle request logic in service
+    const { html, statusCode, shouldCache } = this.deeplinkService.handleDeeplinkRequest(query, userAgent, fullUrl);
 
-    // Set cache headers for crawlers to cache meta tags
-    if (isCrawler) {
+    // Set cache headers for crawlers
+    if (shouldCache) {
       res.setHeader('Cache-Control', 'public, max-age=3600'); // Cache for 1 hour
     }
 
-    const html = this.deeplinkService.generateSmartRedirectHTMLForAll({
-      deeplink,
-      platform,
-      appStoreUrl,
-      playStoreUrl,
-      intentUrl,
-      type: query.type,
-      id: query.id,
-      fullUrl,
-      isCrawler,
-    });
-
-    return res.send(html);
+    return res.status(statusCode).send(html);
   }
 }
