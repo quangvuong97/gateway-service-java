@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { DeeplinkType } from './deeplink.type';
 
@@ -9,7 +9,7 @@ export class DeeplinkQueryDto {
     enum: DeeplinkType,
     example: DeeplinkType.CHALLENGE,
   })
-  @IsNotEmpty({ message: 'Type is required' })
+  @IsOptional({ message: 'Type is required' })
   @IsEnum(DeeplinkType, { message: 'Type must be one of: challenges, exams' })
   @Transform(({ value }) => value?.toLowerCase())
   type: DeeplinkType;
@@ -19,7 +19,7 @@ export class DeeplinkQueryDto {
     example: '14',
     type: Number,
   })
-  @IsNotEmpty({ message: 'ID is required' })
+  @IsOptional({ message: 'ID is required' })
   @Type(() => Number)
   @IsNumber({ allowNaN: false, allowInfinity: false }, { message: 'ID must be a number' })
   id: number;

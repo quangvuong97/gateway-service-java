@@ -33,6 +33,10 @@ export class DeeplinkController {
   })
   @Header('Content-Type', 'text/html')
   async redirectToDeepLinkForAll(@Query() query: DeeplinkQueryDto, @Req() req: Request, @Res() res: Response) {
+    if (!query.type || !query.id) {
+      return true;
+    }
+
     const { headers, protocol, originalUrl } = req;
     const userAgent = headers['user-agent'] || '';
     const platform = this.deeplinkService.detectPlatform(userAgent);
