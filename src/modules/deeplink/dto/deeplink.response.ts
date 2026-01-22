@@ -22,4 +22,6 @@ export interface GenerateHtmlOptionsForAll {
   intentUrl: string | null;
   type: string;
   id: string | number;
+  fullUrl?: string; // Full URL for og:url meta tag
+  isCrawler?: boolean; // Whether this is a social media crawler
 }

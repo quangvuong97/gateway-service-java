@@ -31,6 +31,60 @@ export class DeeplinkService {
     return Platform.UNKNOWN;
   }
 
+  /**
+   * Detect if the request is from a social media crawler (Facebook, Zalo, Twitter, Telegram, Discord, etc.)
+   * @param userAgent - User agent string
+   * @returns true if it's a social media crawler
+   */
+  isSocialMediaCrawler(userAgent: string): boolean {
+    if (!userAgent) return false;
+
+    const ua = userAgent.toLowerCase();
+    const crawlerPatterns = [
+      // Facebook - multiple patterns
+      'facebookexternalhit', // Facebook link preview crawler
+      'facebot', // Facebook bot
+      'facebookcatalog', // Facebook catalog crawler
+      // Twitter
+      'twitterbot', // Twitter bot
+      // LinkedIn
+      'linkedinbot', // LinkedIn bot
+      // WhatsApp - có thể có version number như WhatsApp/2.23.20.0
+      'whatsapp',
+      // Telegram - có thể là TelegramBot hoặc Telegram
+      'telegrambot',
+      'telegram',
+      // Discord - có thể là Discordbot hoặc Discord
+      'discordbot',
+      'discord',
+      // Zalo
+      'zalo',
+      // Slack
+      'slackbot',
+      'slack',
+      // Skype
+      'skypebot',
+      'skype',
+      // Line
+      'line',
+      // Viber
+      'viber',
+      // WeChat
+      'wechat',
+      // KakaoTalk
+      'kakaotalk',
+      // Search engines (cũng cần meta tags để index)
+      'bingbot',
+      'googlebot',
+      'baiduspider',
+      'yandexbot',
+      'slurp', // Yahoo
+      'duckduckbot',
+    ];
+
+    return crawlerPatterns.some((pattern) => ua.includes(pattern));
+  }
+
   // Deep link for all types
   buildDeeplinkForAll(query: DeeplinkQueryDto): string {
     const deeplinkConfig = this.configService.get<DeeplinkConfig>(EJsonConfig.DEEPLINK_CONFIG);
@@ -88,7 +142,7 @@ export class DeeplinkService {
   }
 
   generateSmartRedirectHTMLForAll(options: GenerateHtmlOptionsForAll): string {
-    const { deeplink, platform, appStoreUrl, playStoreUrl, intentUrl } = options;
+    const { deeplink, platform, appStoreUrl, playStoreUrl, intentUrl, fullUrl, isCrawler } = options;
 
     // Smart App Banner for iOS
     const deeplinkConfig = this.configService.get<DeeplinkConfig>(EJsonConfig.DEEPLINK_CONFIG);
@@ -96,6 +150,9 @@ export class DeeplinkService {
     const smartBanner = platform === Platform.IOS ? appStoreMeta : '';
 
     const storeUrl = platform === Platform.IOS ? appStoreUrl : playStoreUrl;
+
+    // Use full URL for og:url, fallback to default if not provided
+    const ogUrl = fullUrl || 'https://api-dev.getx.me/dl/share';
 
     // Original mobile HTML for iOS/Android
     return `
@@ -113,7 +170,7 @@ export class DeeplinkService {
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://api-dev.getx.me/dl/share" id="og-url" />
+    <meta property="og:url" content="${ogUrl}" />
     <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta property="og:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
     <meta property="og:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
@@ -126,7 +183,7 @@ export class DeeplinkService {
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://api-dev.getx.me/dl/share" id="twitter-url" />
+    <meta name="twitter:url" content="${ogUrl}" />
     <meta name="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta name="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
     <meta name="twitter:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
@@ -446,12 +503,13 @@ export class DeeplinkService {
   
     <script>
       (function() {
-        // Set dynamic OG URL from current page URL
-        const currentUrl = window.location.href;
-        const ogUrlElement = document.getElementById('og-url');
-        const twitterUrlElement = document.getElementById('twitter-url');
-        if (ogUrlElement) ogUrlElement.setAttribute('content', currentUrl);
-        if (twitterUrlElement) twitterUrlElement.setAttribute('content', currentUrl);
+        const isCrawler = ${JSON.stringify(isCrawler || false)};
+        
+        // If this is a social media crawler, don't redirect - just show meta tags
+        if (isCrawler) {
+          // Crawlers don't need redirect, they just need meta tags (already in <head>)
+          return;
+        }
 
         const deeplink = ${JSON.stringify(deeplink)};
         const storeUrl = ${JSON.stringify(storeUrl)};

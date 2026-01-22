@@ -33,11 +33,22 @@ export class DeeplinkController {
   })
   @Header('Content-Type', 'text/html')
   async redirectToDeepLinkForAll(@Query() query: DeeplinkQueryDto, @Req() req: Request, @Res() res: Response) {
-    const userAgent = req.headers['user-agent'] || '';
+    const { headers, protocol, originalUrl } = req;
+    const userAgent = headers['user-agent'] || '';
     const platform = this.deeplinkService.detectPlatform(userAgent);
+    const isCrawler = this.deeplinkService.isSocialMediaCrawler(userAgent);
+
+    // Build full URL for og:url meta tag
+    const host = req.get('host');
+    const fullUrl = `${protocol}://${host}${originalUrl}`;
 
     const deeplink = this.deeplinkService.buildDeeplinkForAll(query);
     const { appStoreUrl, playStoreUrl, intentUrl } = this.deeplinkService.getStoreUrlsForAll(query, platform);
+
+    // Set cache headers for crawlers to cache meta tags
+    if (isCrawler) {
+      res.setHeader('Cache-Control', 'public, max-age=3600'); // Cache for 1 hour
+    }
 
     const html = this.deeplinkService.generateSmartRedirectHTMLForAll({
       deeplink,
@@ -47,6 +58,8 @@ export class DeeplinkController {
       intentUrl,
       type: query.type,
       id: query.id,
+      fullUrl,
+      isCrawler,
     });
 
     return res.send(html);
