@@ -41,10 +41,11 @@ export class DeeplinkService {
 
     const ua = userAgent.toLowerCase();
     const crawlerPatterns = [
-      // Facebook - multiple patterns
-      'facebookexternalhit', // Facebook link preview crawler
+      // Facebook - multiple patterns (for Facebook and Messenger)
+      'facebookexternalhit', // Facebook link preview crawler (used by both Facebook and Messenger)
       'facebot', // Facebook bot
       'facebookcatalog', // Facebook catalog crawler
+      'facebook', // Generic Facebook pattern
       // Twitter
       'twitterbot', // Twitter bot
       // LinkedIn
@@ -179,14 +180,17 @@ export class DeeplinkService {
     <meta property="og:url" content="${ogUrl}" />
     <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta property="og:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
+    <!-- Using smaller square image (200x200) for compact preview on Zalo/Message -->
     <meta property="og:image" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
     <meta property="og:image:secure_url" content="https://storage.googleapis.com/getx-prod/logo/avatar_1024.png" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1024" />
-    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:width" content="200" />
+    <meta property="og:image:height" content="200" />
     <meta property="og:image:alt" content="GetX Logo" />
     <meta property="og:site_name" content="GetX" />
     <meta property="og:locale" content="vi_VN" />
+    <!-- Additional Facebook/Messenger meta tags -->
+    <meta property="fb:app_id" content="" />
 
     <!-- Twitter Card - Using summary for compact preview (small image on left) -->
     <meta name="twitter:card" content="summary" />
