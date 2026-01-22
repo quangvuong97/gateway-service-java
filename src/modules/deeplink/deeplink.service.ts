@@ -203,7 +203,6 @@ export class DeeplinkService {
     <meta property="og:image:alt" content="GetX Logo" />
     <meta property="og:site_name" content="GetX" />
     <meta property="og:locale" content="vi_VN" />
-    <meta property="fb:app_id" content="" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary" />
@@ -310,8 +309,6 @@ export class DeeplinkService {
     <meta property="og:image:alt" content="GetX Logo" />
     <meta property="og:site_name" content="GetX" />
     <meta property="og:locale" content="vi_VN" />
-    <!-- Additional Facebook/Messenger meta tags -->
-    <meta property="fb:app_id" content="" />
 
     <!-- Twitter Card - Using summary for compact preview (small image on left) -->
     <meta name="twitter:card" content="summary" />

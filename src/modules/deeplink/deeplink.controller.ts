@@ -38,8 +38,11 @@ export class DeeplinkController {
     const userAgent = headers['user-agent'] || '';
 
     // Build full URL for og:url meta tag
+    // Check X-Forwarded-Proto header for accurate protocol (when behind reverse proxy)
+    const forwardedProto = req.get('x-forwarded-proto');
+    const actualProtocol = forwardedProto || protocol;
     const host = req.get('host');
-    const fullUrl = `${protocol}://${host}${originalUrl}`;
+    const fullUrl = `${actualProtocol}://${host}${originalUrl}`;
 
     // Handle request logic in service
     const { html, statusCode, shouldCache } = this.deeplinkService.handleDeeplinkRequest(query, userAgent, fullUrl);
