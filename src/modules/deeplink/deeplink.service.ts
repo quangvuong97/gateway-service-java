@@ -57,8 +57,14 @@ export class DeeplinkService {
       // Discord - có thể là Discordbot hoặc Discord
       'discordbot',
       'discord',
-      // Zalo
+      // Zalo - nhiều patterns có thể
       'zalo',
+      'zalobot',
+      'zalo-bot',
+      'zaloapp',
+      // Message (Facebook Messenger) - có thể dùng Facebook patterns nhưng cũng có thể có riêng
+      'messenger',
+      'fb-messenger',
       // Slack
       'slackbot',
       'slack',
@@ -156,8 +162,8 @@ export class DeeplinkService {
 
     // Original mobile HTML for iOS/Android
     return `
-  <!doctype html>
-<html lang="vi">
+<!doctype html>
+<html lang="vi" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -168,7 +174,7 @@ export class DeeplinkService {
     <meta name="title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta name="description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / Facebook / Zalo / Telegram / Message -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${ogUrl}" />
     <meta property="og:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
@@ -178,11 +184,14 @@ export class DeeplinkService {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1024" />
     <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="GetX Logo" />
     <meta property="og:site_name" content="GetX" />
     <meta property="og:locale" content="vi_VN" />
 
-    <!-- Twitter -->
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@GetX" />
+    <meta name="twitter:creator" content="@GetX" />
     <meta name="twitter:url" content="${ogUrl}" />
     <meta name="twitter:title" content="❓ Bạn trả lời đúng được bao nhiêu câu?" />
     <meta name="twitter:description" content="Những câu hỏi tưởng dễ mà sai rất nhiều. Mở thử và kiểm tra tư duy của bạn." />
@@ -603,11 +612,17 @@ export class DeeplinkService {
           }
         };
         
-        // Start the process
-        tryOpenApp();
+        // Delay redirect slightly to allow crawlers to read meta tags first
+        // This helps social media platforms (Zalo, Message, etc.) parse Open Graph tags
+        const CRAWLER_DELAY = 300; // 300ms delay for crawlers to read meta tags
         
-        // Set timeout for fallback
-        timeoutId = setTimeout(fallbackToStore, TIMEOUT_DURATION);
+        setTimeout(() => {
+          // Start the process
+          tryOpenApp();
+          
+          // Set timeout for fallback
+          timeoutId = setTimeout(fallbackToStore, TIMEOUT_DURATION);
+        }, CRAWLER_DELAY);
 
         // Clean up event listeners after timeout
         setTimeout(() => {
