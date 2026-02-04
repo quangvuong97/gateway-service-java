@@ -79,30 +79,19 @@ export class ProxyMiddleware implements NestMiddleware {
     const [, serviceKey, pathWithQuery] = req.originalUrl.match(/^\/([^/]+)(.*)$/);
     let service = this.services[serviceKey];
 
-    // GET /:code → proxy sang notification-service/v1/dl/:code (link mở từ browser/email, không cần X-Client-Type)
+    // GET /s/:code → proxy sang notification-service/v1/dl/:code (link cố định, không cần X-Client-Type)
     const notificationService = this.services['notification-service'];
-    const singleCodeMatch = pathWithoutQuery.match(/^\/([^/]+)$/);
-    const reservedForCode = new Set([
-      'healthz',
-      'dl',
-      'auth-service',
-      'user-service',
-      'content-service',
-      'storage-service',
-      'notification-service',
-      'challenge-service',
-    ]);
-    const isSingleCode =
-      singleCodeMatch && !reservedForCode.has(singleCodeMatch[1]) && !this.services[singleCodeMatch[1]];
-    if (req.method === 'GET' && notificationService && isSingleCode) {
-      const code = singleCodeMatch[1];
+    const sCodeMatch = pathWithoutQuery.match(/^\/s\/([^/]+)$/);
+    const isNotificationDlLink = !!(req.method === 'GET' && notificationService && sCodeMatch);
+    if (isNotificationDlLink) {
+      const code = sCodeMatch![1];
       service = notificationService;
       Object.assign(req, { proxyPath: `/v1/dl/${code}`, proxyServiceKey: 'notification-service' });
     }
 
     const authContext = this.als.getStore() as AuthContext;
     let clientType: EClientType;
-    if (isSingleCode) {
+    if (isNotificationDlLink) {
       clientType = EClientType.APP;
     } else if (this.isSwaggerPath(req.originalUrl)) {
       clientType = EClientType.CMS;

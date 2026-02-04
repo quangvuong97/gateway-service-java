@@ -16,18 +16,6 @@ export class AuthMiddleware implements NestMiddleware {
 
   private readonly BASIC_PREFIX = 'Basic ';
 
-  /** GET /:code → proxy sang notification-service/v1/dl/:code, không cần auth. Trừ path reserved. */
-  private static readonly NOTIFICATION_CODE_RESERVED = new Set([
-    'healthz',
-    'dl',
-    'auth-service',
-    'user-service',
-    'content-service',
-    'storage-service',
-    'notification-service',
-    'challenge-service',
-  ]);
-
   constructor(
     private readonly als: AsyncLocalStorage<AuthContext>,
     private readonly jwtService: JwtService,
@@ -48,20 +36,7 @@ export class AuthMiddleware implements NestMiddleware {
   //     `${this.BASIC_PREFIX}${Buffer.from(`${EEnvConfig.CLIENT_USERNAME}:${EEnvConfig.CLIENT_PASSWORD}`).toString('base64')}`;
   // }
 
-  /** GET /:code (trừ reserved) → không cần auth. */
-  private isNotificationServiceCodeLink(req: Request): boolean {
-    if (req.method !== 'GET') return false;
-    const pathname = (req.originalUrl ?? req.url ?? req.path ?? '').split('?')[0];
-    const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
-    const singleSegment = normalized.match(/^\/([^/]+)$/);
-    return !!singleSegment && !AuthMiddleware.NOTIFICATION_CODE_RESERVED.has(singleSegment[1]);
-  }
-
   async use(req: Request, res: Response, next: NextFunction): Promise<void> {
-    if (this.isNotificationServiceCodeLink(req)) {
-      return next();
-    }
-
     const token = this.extractTokenFromHeader(req);
 
     try {

@@ -36,6 +36,9 @@ import { SocketModule } from './socket/socket.module';
         { path: 'dl/challenge/:challengeSessionId', method: RequestMethod.GET },
         { path: 'dl/share', method: RequestMethod.GET },
 
+        // GET /s/:code → link notification, proxy sang notification-service/v1/dl/:code (bypass auth)
+        { path: 's/:code', method: RequestMethod.GET },
+
         // docs auth-service
         { path: 'auth-service/api', method: RequestMethod.GET },
         'auth-service/api/(.*)',
