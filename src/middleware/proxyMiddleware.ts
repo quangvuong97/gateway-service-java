@@ -76,7 +76,11 @@ export class ProxyMiddleware implements NestMiddleware {
       return next();
     }
 
-    const [, serviceKey, pathWithQuery] = req.originalUrl.match(/^\/([^/]+)(.*)$/);
+    const urlMatch = req.originalUrl.match(/^\/([^/]+)(.*)$/);
+    if (!urlMatch) {
+      return next();
+    }
+    const [, serviceKey, pathWithQuery] = urlMatch;
     let service = this.services[serviceKey];
 
     // GET /s/:code → proxy sang notification-service/v1/dl/:code (link cố định, không cần X-Client-Type)
