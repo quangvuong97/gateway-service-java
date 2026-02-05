@@ -76,20 +76,47 @@ export class ProxyMiddleware implements NestMiddleware {
       return next();
     }
 
-    const authContext = this.als.getStore() as AuthContext;
-    const clientType = this.isSwaggerPath(req.originalUrl)
-      ? EClientType.CMS
-      : this.validateClientType(authContext?.clientType || (req.headers[CHeaderFields.X_CLIENT_TYPE] as string));
+    const urlMatch = req.originalUrl.match(/^\/([^/]+)(.*)$/);
+    if (!urlMatch) {
+      return next();
+    }
+    const [, serviceKey, pathWithQuery] = urlMatch;
+    let service = this.services[serviceKey];
 
-    const [, serviceKey, pathWithQuery] = req.originalUrl.match(/^\/([^/]+)(.*)$/);
-    const [path] = pathWithQuery.split('?');
-    const service = this.services[serviceKey];
+    // GET /s/:code → proxy sang notification-service/v1/dl/:code (link cố định, không cần X-Client-Type)
+    const notificationService = this.services['notification-service'];
+    const sCodeMatch = pathWithoutQuery.match(/^\/s\/([^/]+)$/);
+    const isNotificationDlLink = !!(req.method === 'GET' && notificationService && sCodeMatch);
+    if (isNotificationDlLink) {
+      const code = sCodeMatch![1];
+      service = notificationService;
+      Object.assign(req, { proxyPath: `/v1/dl/${code}`, proxyServiceKey: 'notification-service' });
+    }
+
+    const authContext = this.als.getStore() as AuthContext;
+    let clientType: EClientType;
+    if (isNotificationDlLink) {
+      clientType = EClientType.APP;
+    } else if (this.isSwaggerPath(req.originalUrl)) {
+      clientType = EClientType.CMS;
+    } else {
+      clientType = this.validateClientType(
+        authContext?.clientType || (req.headers[CHeaderFields.X_CLIENT_TYPE] as string),
+      );
+    }
+
     if (!service) return next();
 
+    const reqWithProxy = req as Request & { proxyPath?: string; proxyServiceKey?: string };
+    const targetPath = reqWithProxy.proxyPath ?? pathWithQuery;
+    const targetServiceKey = reqWithProxy.proxyServiceKey ?? serviceKey;
+
+    const pathForRequest = targetPath.split('?')[0];
+
     Logger.log({
-      message: `${req.method} ${path}`,
+      message: `${req.method} ${pathForRequest}`,
       payload: JSON.stringify({ query: req.query, body: req.body, params: req.params }),
-      context: serviceKey,
+      context: targetServiceKey,
     });
 
     const { data, headers } = this.handleRequestData(req);
@@ -103,7 +130,7 @@ export class ProxyMiddleware implements NestMiddleware {
     try {
       const response = await this.internalHttpService.axiosRef({
         method: req.method,
-        url: join(service, path),
+        url: join(service, pathForRequest),
         params: req.query,
         data,
         headers: {

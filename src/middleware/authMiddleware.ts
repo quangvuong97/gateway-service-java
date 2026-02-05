@@ -63,5 +63,6 @@ export class AuthMiddleware implements NestMiddleware {
       }
       throw new UnauthorizedException(ErrorConfig.TOKEN_INVALID);
     }
+    return undefined;
   }
 }
